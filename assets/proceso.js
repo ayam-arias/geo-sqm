@@ -242,7 +242,7 @@ async function real(id) {
   base('#2f75b5', '#dfe9ef', '#b89c74', '#a38962');
   scene.children.filter(o => o.isMesh && o.geometry.type === 'PlaneGeometry').forEach(o => o.visible = false);
   const token = mode;
-  if (!FAENAS) FAENAS = (await (await fetch('data/faenas.json')).json()).faenas;
+  if (!FAENAS) FAENAS = (await (await fetch('data/faenas.json', { cache: 'no-cache' })).json()).faenas;
   const f = FAENAS.find(x => x.id === id) || FAENAS[0];
   $('#info').innerHTML = `<h2>🛰 Sitio real 3D</h2>
     <select id="rsel" style="width:100%;margin:6px 0;padding:8px;border-radius:9px;background:#0b1a2e;color:#fff;border:1px solid var(--border)">${FAENAS.map(x => `<option value="${x.id}" ${x.id === f.id ? 'selected' : ''}>${x.nombre}</option>`).join('')}</select>

@@ -27,7 +27,7 @@
   const hav = (a, b, c, d) => { const R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
   const circle = (lon, lat, km, n) => { n = n || 48; const pts = []; for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI; pts.push([lon + km / (111.32 * Math.cos(lat * Math.PI / 180)) * Math.cos(a), lat + km / 110.57 * Math.sin(a)]); } return pts; };
   const fc = f => ({ type: 'FeatureCollection', features: f });
-  const getJSON = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error(r.status + ' ' + u); return r.json(); };
+  const getJSON = async (u, o) => { const r = await fetch(u, o || (/^data\//.test(u) ? { cache: 'no-cache' } : undefined)); if (!r.ok) throw new Error(r.status + ' ' + u); return r.json(); };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const depthC = d => d > 150 ? '#ff4d5e' : d > 70 ? '#ff9f43' : '#ffd54a';
 

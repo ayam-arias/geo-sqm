@@ -178,7 +178,7 @@
       $('#dClear').onclick = async () => { if (!confirmar()) return; items.filter(i => !i.shared).forEach(unrender); items = items.filter(i => i.shared); await clr(); list(); };
       try { (await all()).forEach(it => { items.push(it); render(it); }); } catch (e) { }
       try {
-        const man = await (await fetch('data/drone/manifest.json')).json();
+        const man = await (await fetch('data/drone/manifest.json', { cache: 'no-cache' })).json();
         (man.items || []).forEach((x, k) => {
           const it = x.tipo === 'orto'
             ? { id: 'm' + k, shared: true, tipo: 'orto', nombre: x.nombre, autor: x.autor, img: x.url, thumb: x.url, coords: [[x.bounds[0], x.bounds[3]], [x.bounds[2], x.bounds[3]], [x.bounds[2], x.bounds[1]], [x.bounds[0], x.bounds[1]]], epsg: 4326 }
