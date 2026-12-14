@@ -295,11 +295,20 @@ async function real(id) {
     const d = px.data;
     for (let i = 0; i < d.length; i += 4) {
       const r = d[i], g = d[i + 1], b = d[i + 2], mx2 = Math.max(r, g, b), mn2 = Math.min(r, g, b), sat = mx2 ? (mx2 - mn2) / mx2 : 0;
-      const agua = sat > 0.22 && mx2 > 45 && (b > r + 12 || g > r + 22) && !(g > b + 40 && r > 90);
+      const oscura = mx2 < 78;                                   // salmuera concentrada / pozas oscuras
+      const azul = sat > 0.2 && b > r + 10;                       // agua y salmuera fresca
+      const verde = sat > 0.22 && g > r + 6 && g > b - 30;        // pozas verdes / amarillo-verdosas
+      const agua = oscura || azul || verde;
       const val = agua ? 255 : 0; if (agua) npond++;
       d[i] = d[i + 1] = d[i + 2] = val; d[i + 3] = 255;
     }
     mg.putImageData(px, 0, 0);
+    // limpieza morfológica: promedio a baja resolución y umbral (elimina caminos y sombras finas)
+    const lo = document.createElement('canvas'); lo.width = lo.height = 192; const lg2 = lo.getContext('2d'); lg2.imageSmoothingEnabled = true; lg2.drawImage(mc, 0, 0, 192, 192);
+    const ld = lg2.getImageData(0, 0, 192, 192); npond = 0;
+    for (let i = 0; i < ld.data.length; i += 4) { const v = ld.data[i] > 150 ? 255 : 0; ld.data[i] = ld.data[i + 1] = ld.data[i + 2] = v; if (v) npond++; }
+    lg2.putImageData(ld, 0, 0); mg.clearRect(0, 0, MS, MS); mg.imageSmoothingEnabled = true; mg.drawImage(lo, 0, 0, MS, MS);
+    npond = npond * (MS * MS) / (192 * 192);
   }
   const pondKm2 = npond / (MS * MS) * (W / 1000) ** 2;
   const mTex = new THREE.CanvasTexture(mc);
@@ -373,12 +382,12 @@ document.querySelectorAll('#hora button').forEach(b => b.onclick = () => setHora
 function setMode(m) {
   if (m === mode) return; mode = m; dispose(); p = 0; $('#t').value = 0;
   const isReal = m.startsWith('real');
-  document.querySelectorAll('.mode button').forEach(b => b.classList.toggle('on', isReal ? b.dataset.m === 'real' : b.dataset.m === m));
+  document.querySelectorAll('.mode button[data-m]').forEach(b => b.classList.toggle('on', isReal ? b.dataset.m === 'real' : b.dataset.m === m));
   ['#play', '#t', '#tlab', '#pwarn'].forEach(q => $(q).style.display = isReal ? 'none' : '');
   if (isReal) real(m.slice(5) || 'coya-sur').then(() => setHora(hora)); else { (m === 'caliche' ? caliche : salmuera)(); setHora(hora); }
   history.replaceState(null, '', '#' + m); ctl.autoRotate = true;
 }
-document.querySelectorAll('.mode button').forEach(b => b.onclick = () => setMode(b.dataset.m === 'real' ? 'real-coya-sur' : b.dataset.m));
+document.querySelectorAll('.mode button[data-m]').forEach(b => b.onclick = () => setMode(b.dataset.m === 'real' ? 'real-coya-sur' : b.dataset.m));
 $('#t').oninput = e => { p = e.target.value / 1000; };
 $('#play').onclick = () => { playing = !playing; $('#play').textContent = playing ? '❚❚ Pausa' : '▶ Reproducir'; };
 $('#play').textContent = '❚❚ Pausa';
