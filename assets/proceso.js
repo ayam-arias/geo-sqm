@@ -382,7 +382,7 @@ document.querySelectorAll('.mode button').forEach(b => b.onclick = () => setMode
 $('#t').oninput = e => { p = e.target.value / 1000; };
 $('#play').onclick = () => { playing = !playing; $('#play').textContent = playing ? '❚❚ Pausa' : '▶ Reproducir'; };
 $('#play').textContent = '❚❚ Pausa';
-function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+function resize() { R.setSize(innerWidth, innerHeight, true); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 const H = location.hash.slice(1);
 setMode(H.startsWith('real') ? (H.length > 5 ? H : 'real-coya-sur') : H === 'caliche' ? 'caliche' : 'salmuera');
@@ -390,6 +390,7 @@ const clock = new THREE.Clock();
 (function loop() {
   const dt = Math.min(clock.getDelta(), 0.05), time = clock.elapsedTime;
   if (playing) { p += dt / 40; if (p > 1.02) p = 0; $('#t').value = Math.min(1000, p * 1000); }
+  if (Math.abs(cv.clientWidth - innerWidth) > 2 || Math.abs(cv.clientHeight - innerHeight) > 2) resize();
   if (scene) { upd(time, dt); ctl.update(); R.render(scene, cam); drawLabels(); }
   requestAnimationFrame(loop);
 })();
