@@ -1,0 +1,7 @@
+{
+  "meta": {"nota": "Cifras públicas reportadas por prensa especializada a partir de los informes de resultados de SQM. LCE = carbonato de litio equivalente."},
+  "litio_kt_lce": {"anios": ["2024", "2025", "2026 (meta)"], "valores": [205, 233, 260], "fuente": "La Tercera (2026)"},
+  "ingresos_2025_musd": {"Litio": 2288, "Yodo": 1043},
+  "yodo": {"nueva_victoria_2022_t": 10800, "capacidad_tea_t": 23000, "cuota_mundial_pct": 37},
+  "agua_tea": {"caudal_ls": 900, "km": 44, "inversion_musd": 350}
+}

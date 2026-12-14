@@ -1,0 +1,228 @@
+{
+  "meta": {
+    "titulo": "Faenas y plantas de SQM en Chile",
+    "actualizado": "2026-12-14",
+    "nota": "Coordenadas aproximadas a partir de fuentes públicas. La columna 'precision' indica el error esperado; verificar con ortomosaico RPAS, OSM o IDE Chile antes de cualquier uso técnico. Maquetas 3D esquemáticas (no representan la geometría real de las instalaciones)."
+  },
+  "faenas": [
+    {
+      "id": "coya-sur",
+      "nombre": "Coya Sur",
+      "foco": true,
+      "region": "Antofagasta",
+      "comuna": "María Elena",
+      "lat": -22.4050, "lon": -69.6280, "precision": "± 2 km",
+      "tipo": "planta",
+      "estado": "Operativa (desde 1951)",
+      "linea": "Yodo y Nutrición Vegetal",
+      "productos": ["Nitrato de potasio", "Nitrato de sodio", "Sales solares"],
+      "descripcion": "Conjunto de plantas de beneficio ubicado ~6 km al sur de María Elena (provincia de Tocopilla). Procesa sales y soluciones ricas en nitrato provenientes de otras faenas de SQM para producir nitrato de sodio y nitrato de potasio. Es la faena de terreno del curso.",
+      "proceso": [
+        "Recepción de sales intermedias de nitrato de sodio desde Nueva Victoria y cloruro de potasio desde el Salar de Atacama.",
+        "Sistema Atmosférico: plantas Dual, PTS, Muriato, Cristalización y KClO4.",
+        "Pozas de evaporación solar para sales y soluciones intermedias.",
+        "Plantas de nitrato de potasio NPT1, NPT2, NPT3 y NPT4.",
+        "Plantas de producto final: granulado y prilado; despacho en camión al puerto de Tocopilla."
+      ],
+      "ambiente": [
+        "Proyecto de optimización ingresado al SEIA en 2025 (DIA, ~US$250 M, 152 ha): nuevas pozas, canchas de acopio, subestación y Planta de Tratamiento de Sales PTS II.",
+        "RCA 086/2019: pozas de evaporación solar y canchas de acopio de sales de descarte.",
+        "Cercanía a la zona saturada por MP10 de María Elena (DS 1.162/1993 MINSAL)."
+      ],
+      "kpis": [
+        {"k": "Inicio de operación", "v": "1951"},
+        {"k": "Distancia a María Elena", "v": "≈ 6 km"},
+        {"k": "Superficie DIA 2025", "v": "152 ha"},
+        {"k": "Inversión DIA 2025", "v": "≈ US$ 250 M"}
+      ],
+      "modelo": {"tipo": "planta_pozas", "rot": 12},
+      "fuentes": ["sqm-faenas", "df-coyasur-2025", "sea-rca-086-2019", "sqm-infografia"]
+    },
+    {
+      "id": "maria-elena",
+      "nombre": "María Elena (faena y mina El Toco)",
+      "foco": true,
+      "region": "Antofagasta",
+      "comuna": "María Elena",
+      "lat": -22.3456, "lon": -69.6619, "precision": "± 1 km (pueblo); mina ± 5 km",
+      "tipo": "caliche",
+      "estado": "Reactivada (El Toco, nov. 2025)",
+      "linea": "Yodo y Nutrición Vegetal",
+      "productos": ["Yodo", "Nitratos (caliche)"],
+      "descripcion": "Último pueblo salitrero en funcionamiento. La faena estuvo en cierre temporal desde 2019; SQM proyectó US$ 75 M para extender su vida útil y en noviembre de 2025 reactivó la histórica mina El Toco con una tronadura simbólica.",
+      "proceso": [
+        "Extracción de caliche por tronadura y carguío.",
+        "Lixiviación en pilas sobre base de polietileno (6–10 m de altura).",
+        "Solución de yoduro hacia planta de yodo; soluciones de nitrato hacia pozas solares.",
+        "Sales de nitrato enviadas a Coya Sur."
+      ],
+      "ambiente": [
+        "María Elena y Pedro de Valdivia fueron declaradas zona saturada por material particulado respirable (DS 1.162/1993 MINSAL).",
+        "Plan de Descontaminación DS 164/1998 MINSEGPRES, modificado por DS 37/2004: identifica el chancado y clasificación como principal fuente emisora.",
+        "Patrimonio: pueblo salitrero con trazado urbano histórico."
+      ],
+      "kpis": [
+        {"k": "Inversión vida útil", "v": "≈ US$ 75 M"},
+        {"k": "Reactivación El Toco", "v": "Nov. 2025"},
+        {"k": "Zona saturada MP10", "v": "Desde 1993"},
+        {"k": "Distancia a Antofagasta", "v": "≈ 160 km"}
+      ],
+      "modelo": {"tipo": "caliche", "rot": -8},
+      "fuentes": ["df-mariaelena-75", "reporteminero-eltoco", "pda-mariaelena", "dto37-2004"]
+    },
+    {
+      "id": "pedro-de-valdivia",
+      "nombre": "Pedro de Valdivia",
+      "region": "Antofagasta",
+      "comuna": "María Elena",
+      "lat": -22.5960, "lon": -69.6540, "precision": "± 2 km",
+      "tipo": "cerrada",
+      "estado": "En reorganización / lixiviación de relaves finalizada",
+      "linea": "Yodo y Nutrición Vegetal",
+      "productos": ["Yodo (histórico)", "Nitratos (histórico)"],
+      "descripcion": "Unidad productiva con cerca de 100 años de operación. SQM finalizó la lixiviación de las pilas de relave y reorganizó su operación de yodo entre Pedro de Valdivia y Coya Sur.",
+      "proceso": ["Antigua oficina salitrera (sistema Guggenheim).", "Lixiviación de pilas de relave (finalizada)."],
+      "ambiente": ["Incluida en la zona saturada por MP10 junto a María Elena (DS 1.162/1993).", "Pasivos: ripios y relaves salitreros históricos."],
+      "kpis": [{"k": "Años de producción", "v": "≈ 100"}],
+      "modelo": {"tipo": "relaves", "rot": 0},
+      "fuentes": ["redimin-pdv", "sqm-faenas"]
+    },
+    {
+      "id": "tocopilla",
+      "nombre": "Puerto de Tocopilla",
+      "region": "Antofagasta",
+      "comuna": "Tocopilla",
+      "lat": -22.0920, "lon": -70.2075, "precision": "± 1 km",
+      "tipo": "puerto",
+      "estado": "Operativo",
+      "linea": "Logística",
+      "productos": ["Embarque de nitratos y productos de especialidad"],
+      "descripcion": "Puerto de SQM donde llegan en camión los productos finales de Coya Sur. La DIA 2025 evalúa también una ruta adicional al Puerto Angamos (Mejillones).",
+      "proceso": ["Recepción en camión desde Coya Sur (~70 km).", "Bodegaje y embarque."],
+      "ambiente": ["Ciudad afectada por aluviones (agosto 2015, con víctimas fatales, y 18 de agosto de 2026, sin víctimas fatales).", "Terremoto de Tocopilla 2007 (Mw 7,7)."],
+      "kpis": [{"k": "Aluviones recientes", "v": "2015 · 2026"}],
+      "modelo": {"tipo": "puerto", "rot": 0},
+      "fuentes": ["sqm-faenas", "minvu-tocopilla", "meteored-tocopilla-2026"]
+    },
+    {
+      "id": "nueva-victoria",
+      "nombre": "Nueva Victoria",
+      "region": "Tarapacá",
+      "comuna": "Pozo Almonte",
+      "lat": -20.7350, "lon": -69.6450, "precision": "± 3 km",
+      "tipo": "caliche",
+      "estado": "Operativa",
+      "linea": "Yodo y Nutrición Vegetal",
+      "productos": ["Yodo", "Nitrato de sodio", "Sales ricas en nitrato"],
+      "descripcion": "Mayor centro de producción de yodo del mundo, al sur de Pozo Almonte. Desde 2026 incorpora agua de mar sin desalar mediante el proyecto Tente en el Aire (TEA).",
+      "proceso": [
+        "Tronadura y extracción de caliche.",
+        "Pilas de lixiviación de 90 m de ancho, 400–500 m de largo y 6–10 m de alto sobre polietileno.",
+        "Riego con agua y 'agua feble ácida'; la solución de yoduro va a planta de yodo: filtrado, pulpa de yodo, fusión, refinado y prilado.",
+        "Soluciones de nitrato a pozas solares; sales intermedias hacia Coya Sur."
+      ],
+      "ambiente": [
+        "TEA: captación de agua de mar en Puerto Patillos, 44 km de aducción, 900 L/s, ≈ US$ 350 M; operativo desde agosto de 2026.",
+        "Reduce la dependencia de acuíferos continentales en la Pampa del Tamarugal.",
+        "Fiscalización SMA de pilas de lixiviación y manejo de soluciones (DFZ 2013, 2021, 2022, 2024)."
+      ],
+      "kpis": [
+        {"k": "Agua de mar TEA", "v": "900 L/s"},
+        {"k": "Aducción", "v": "44 km"},
+        {"k": "Capacidad yodo proyectada", "v": "≈ 23 kt/año"},
+        {"k": "Pila tipo", "v": "90 × 450 × 8 m"}
+      ],
+      "modelo": {"tipo": "caliche", "rot": 5},
+      "fuentes": ["reporteminero-tea", "mch-tea", "sqm-infografia", "sma-nv-2013", "emol-yodo-2026"]
+    },
+    {
+      "id": "patillos",
+      "nombre": "Captación de agua de mar · Puerto Patillos (TEA)",
+      "region": "Tarapacá",
+      "comuna": "Iquique",
+      "lat": -20.7560, "lon": -70.1870, "precision": "± 3 km",
+      "tipo": "agua",
+      "estado": "Operativa (agosto 2026)",
+      "linea": "Infraestructura hídrica",
+      "productos": ["Agua de mar para proceso (sin desalinizar)"],
+      "descripcion": "Planta de aducción de agua de mar ~62 km al sur de Iquique que abastece Nueva Victoria.",
+      "proceso": ["Captación costera.", "Impulsión por 44 km hasta Nueva Victoria con piscina de almacenamiento en Pampa Hermosa."],
+      "ambiente": ["Infraestructura costera en borde de tsunami.", "Sustituye agua continental en el aumento de producción."],
+      "kpis": [{"k": "Caudal", "v": "900 L/s"}, {"k": "Inversión", "v": "≈ US$ 350 M"}],
+      "modelo": {"tipo": "agua", "rot": 0},
+      "fuentes": ["reporteminero-tea", "guiaminera-tea"]
+    },
+    {
+      "id": "pampa-blanca",
+      "nombre": "Pampa Blanca",
+      "region": "Antofagasta",
+      "comuna": "Sierra Gorda",
+      "lat": -23.0400, "lon": -69.6500, "precision": "± 10 km (aproximada, verificar)",
+      "tipo": "caliche",
+      "estado": "Reabierta para yodo",
+      "linea": "Yodo y Nutrición Vegetal",
+      "productos": ["Yodo"],
+      "descripcion": "Propiedad de caliche con reporte técnico propio (2026). SQM informó su reapertura como parte del aumento de capacidad de yodo.",
+      "proceso": ["Extracción de caliche y lixiviación en pilas."],
+      "ambiente": ["Pampa intermedia de la Depresión Central; verificar polígono con IDE Chile."],
+      "kpis": [{"k": "Reporte técnico", "v": "Abr. 2026"}],
+      "modelo": {"tipo": "caliche", "rot": 20},
+      "fuentes": ["sqm-trs-2026", "df-yodo"]
+    },
+    {
+      "id": "salar-atacama",
+      "nombre": "Salar de Atacama (NovaAndino Litio)",
+      "region": "Antofagasta",
+      "comuna": "San Pedro de Atacama",
+      "lat": -23.6150, "lon": -68.4050, "precision": "± 5 km",
+      "tipo": "salar",
+      "estado": "Operativa · asociación SQM–Codelco",
+      "linea": "Litio y Potasio",
+      "productos": ["Concentrado de litio (≈ 6 % Li)", "Cloruro de potasio", "Sulfato de potasio"],
+      "descripcion": "Bombeo de salmuera desde el núcleo del salar (~1.800 mg/L de litio) hacia pozas de evaporación solar. Desde 2025 opera como NovaAndino Litio, asociación con Codelco (50 % + 1 acción para Codelco).",
+      "proceso": [
+        "Pozos de bombeo de salmuera del núcleo.",
+        "Pozas de halita (NaCl) → silvinita (KCl + NaCl) → carnalita (KCl·MgCl₂·6H₂O) → bischofita → concentrado de litio.",
+        "La salmuera pasa de ≈ 0,2 % a ≈ 6 % de litio en unos 18 meses.",
+        "El concentrado viaja en camión a la Planta Salar del Carmen (Antofagasta)."
+      ],
+      "ambiente": [
+        "Entorno de la Reserva Nacional Los Flamencos y del sitio Ramsar Sistema Hidrológico de Soncor (Laguna Chaxa).",
+        "Monitoreo hidrogeológico de la interfase salina y lagunas.",
+        "Volcán Láscar (activo) a ~65 km al ENE."
+      ],
+      "kpis": [
+        {"k": "Producción 2024", "v": "205 kt LCE"},
+        {"k": "Producción 2025", "v": "233 kt LCE"},
+        {"k": "Meta 2026", "v": "260 kt LCE"},
+        {"k": "Li inicial salmuera", "v": "≈ 1.800 mg/L"}
+      ],
+      "modelo": {"tipo": "salar", "rot": 0},
+      "fuentes": ["latercera-sqm-2025", "torres-2024", "mining-novandino", "uchile-codelco-2025"]
+    },
+    {
+      "id": "salar-del-carmen",
+      "nombre": "Planta Salar del Carmen",
+      "region": "Antofagasta",
+      "comuna": "Antofagasta",
+      "lat": -23.5030, "lon": -70.2970, "precision": "± 3 km",
+      "tipo": "planta",
+      "estado": "Operativa",
+      "linea": "Litio",
+      "productos": ["Carbonato de litio", "Hidróxido de litio (desde 2005)"],
+      "descripcion": "Planta química cercana a Antofagasta que transforma el concentrado de litio del Salar de Atacama en carbonato e hidróxido de litio.",
+      "proceso": ["Purificación del concentrado (remoción de boro y magnesio).", "Precipitación de carbonato de litio con carbonato de sodio.", "Conversión a hidróxido de litio."],
+      "ambiente": ["La quebrada Salar del Carmen fue una de las más destructivas en el aluvión de Antofagasta (18-jun-1991).", "Terremoto de Antofagasta 1995 (Mw 8,0)."],
+      "kpis": [{"k": "LiOH desde", "v": "2005"}],
+      "modelo": {"tipo": "planta", "rot": 30},
+      "fuentes": ["sqm-20f-historia", "wiki-aluvion-1991"]
+    }
+  ],
+  "rutas": [
+    {"id": "tea", "nombre": "Aducción agua de mar TEA (trazado esquemático)", "tipo": "agua", "coords": [[-70.187,-20.756],[-70.05,-20.70],[-69.88,-20.62],[-69.72,-20.58],[-69.645,-20.735]]},
+    {"id": "salar-carmen", "nombre": "Concentrado de litio: Salar de Atacama → Salar del Carmen (camión, esquemático)", "tipo": "litio", "coords": [[-68.405,-23.615],[-68.20,-23.32],[-68.93,-22.46],[-69.55,-23.10],[-70.297,-23.503]]},
+    {"id": "nv-coya", "nombre": "Sales de nitrato: Nueva Victoria → Coya Sur (esquemático)", "tipo": "nitrato", "coords": [[-69.645,-20.735],[-69.62,-21.30],[-69.56,-21.65],[-69.60,-22.10],[-69.628,-22.405]]},
+    {"id": "salar-coya", "nombre": "Cloruro de potasio: Salar de Atacama → Coya Sur (esquemático)", "tipo": "potasio", "coords": [[-68.405,-23.615],[-68.20,-23.32],[-68.93,-22.46],[-69.40,-22.45],[-69.628,-22.405]]},
+    {"id": "coya-toco", "nombre": "Producto final: Coya Sur → Puerto de Tocopilla (esquemático)", "tipo": "producto", "coords": [[-69.628,-22.405],[-69.75,-22.30],[-70.00,-22.18],[-70.2075,-22.092]]}
+  ]
+}

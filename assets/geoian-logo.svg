@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64" role="img" aria-label="GeoIAN">
+  <defs><clipPath id="p"><path d="M28 4c-12.2 0-22 9.6-22 21.6C6 41.8 28 60 28 60s22-18.2 22-34.4C50 13.6 40.2 4 28 4z"/></clipPath></defs>
+  <path d="M28 4c-12.2 0-22 9.6-22 21.6C6 41.8 28 60 28 60s22-18.2 22-34.4C50 13.6 40.2 4 28 4z" fill="#0b1a2e" stroke="#22d3ee" stroke-width="2.4"/>
+  <g clip-path="url(#p)" fill="none" stroke="#22d3ee" stroke-width="1.6" opacity=".9">
+    <ellipse cx="28" cy="25" rx="5" ry="3.4"/><ellipse cx="27" cy="25.5" rx="10" ry="7"/>
+    <ellipse cx="26" cy="26.5" rx="15.5" ry="11"/><ellipse cx="25" cy="27.5" rx="21" ry="15.5"/>
+  </g>
+  <text x="62" y="42" font-family="Segoe UI,system-ui,sans-serif" font-size="30" font-weight="800" letter-spacing="1.5"><tspan fill="#e9eef7">GEO</tspan><tspan fill="#ff8a1f">IA</tspan><tspan fill="#e9eef7">N</tspan></text>
+</svg>

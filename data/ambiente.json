@@ -1,0 +1,43 @@
+{
+  "meta": {"nota": "Capas ambientales y de amenazas de referencia. Ubicaciones aproximadas; las capas oficiales deben consultarse en SERNAGEOMIN, SENAPRED, MMA y CONAF."},
+  "areas_protegidas": [
+    {"nombre": "Laguna Chaxa · Sistema Hidrológico de Soncor (Ramsar) · R.N. Los Flamencos", "lat": -23.2903, "lon": -68.1831, "radio_km": 6, "tipo": "Ramsar / SNASPE"},
+    {"nombre": "Laguna Tebenquiche", "lat": -23.140, "lon": -68.250, "radio_km": 3, "tipo": "Humedal altoandino"},
+    {"nombre": "Puquios de Llamara (Salar de Llamara)", "lat": -21.270, "lon": -69.620, "radio_km": 5, "tipo": "Humedal / Sitio prioritario"},
+    {"nombre": "R.N. Pampa del Tamarugal (sector Pintados)", "lat": -20.600, "lon": -69.660, "radio_km": 10, "tipo": "SNASPE"},
+    {"nombre": "Oasis de Quillagua · río Loa", "lat": -21.656, "lon": -69.545, "radio_km": 3, "tipo": "Oasis / comunidad"}
+  ],
+  "zonas_saturadas": [
+    {"nombre": "Zona saturada MP10 · María Elena y Pedro de Valdivia", "decreto": "DS 1.162/1993 MINSAL; PDA DS 164/1998 MINSEGPRES; mod. DS 37/2004", "puntos": [[-69.6619,-22.3456],[-69.6540,-22.5960]], "radio_km": 4}
+  ],
+  "volcanes": [
+    {"nombre": "Láscar", "lat": -23.37, "lon": -67.73, "elev": 5592, "nota": "Volcán más activo del norte de Chile"},
+    {"nombre": "Licancabur", "lat": -22.83, "lon": -67.88, "elev": 5916},
+    {"nombre": "Putana", "lat": -22.56, "lon": -67.85, "elev": 5890},
+    {"nombre": "San Pedro", "lat": -21.88, "lon": -68.40, "elev": 6145},
+    {"nombre": "Ollagüe", "lat": -21.30, "lon": -68.18, "elev": 5868},
+    {"nombre": "Aucanquilcha", "lat": -21.22, "lon": -68.47, "elev": 6176},
+    {"nombre": "Irruputuncu", "lat": -20.73, "lon": -68.55, "elev": 5163},
+    {"nombre": "Isluga", "lat": -19.15, "lon": -68.83, "elev": 5550},
+    {"nombre": "Socompa", "lat": -24.40, "lon": -68.25, "elev": 6051},
+    {"nombre": "Lastarria", "lat": -25.17, "lon": -68.50, "elev": 5697}
+  ],
+  "sismos_historicos": [
+    {"nombre": "Terremoto de Antofagasta", "fecha": "1995-07-30", "mw": 8.0, "lat": -23.36, "lon": -70.29, "prof": 46},
+    {"nombre": "Terremoto de Tarapacá", "fecha": "2005-06-13", "mw": 7.8, "lat": -19.99, "lon": -69.20, "prof": 111},
+    {"nombre": "Terremoto de Tocopilla", "fecha": "2007-11-14", "mw": 7.7, "lat": -22.25, "lon": -69.89, "prof": 40},
+    {"nombre": "Terremoto de Iquique", "fecha": "2014-04-01", "mw": 8.2, "lat": -19.61, "lon": -70.77, "prof": 25}
+  ],
+  "aluviones": [
+    {"nombre": "Aluvión de Antofagasta", "fecha": "1991-06-18", "lat": -23.60, "lon": -70.39, "detalle": "91 víctimas fatales y 19 desaparecidos; quebradas La Cadena, Salar del Carmen, Baquedano y El Ancla.", "quebradas": [[[-70.37,-23.52],[-70.31,-23.50]],[[-70.39,-23.57],[-70.33,-23.56]],[[-70.40,-23.63],[-70.35,-23.64]]]},
+    {"nombre": "Aluvión de Tocopilla", "fecha": "2015-08-09", "lat": -22.09, "lon": -70.20, "detalle": "Lluvias El Niño; víctimas fatales (fuentes indican entre 7 y 8) y cientos de evacuados.", "quebradas": [[[-70.18,-22.07],[-70.20,-22.08]],[[-70.18,-22.10],[-70.20,-22.10]]]},
+    {"nombre": "Aluvión de Tocopilla", "fecha": "2026-08-18", "lat": -22.10, "lon": -70.20, "detalle": "Lluvia equivalente a 6–7 años; obras de mitigación post-2015 canalizaron el flujo; sin víctimas fatales.", "quebradas": []},
+    {"nombre": "Aluvión de Alto Patache", "fecha": "2015-08-09", "lat": -20.82, "lon": -70.15, "detalle": "Evento de El Niño fuerte en la costa de Tarapacá (Orellana et al., 2017).", "quebradas": []},
+    {"nombre": "Aluviones de Atacama y Antofagasta", "fecha": "2015-03-25", "lat": -25.40, "lon": -70.48, "detalle": "Evento regional (Taltal–Chañaral–Copiapó): 26 víctimas fatales.", "quebradas": []}
+  ],
+  "uso_suelo_leyenda": [
+    {"c": "#006400", "t": "Bosque"}, {"c": "#ffbb22", "t": "Matorral"}, {"c": "#ffff4c", "t": "Pastizal"},
+    {"c": "#f096ff", "t": "Cultivo"}, {"c": "#fa0000", "t": "Construido / industrial"}, {"c": "#b4b4b4", "t": "Suelo desnudo / pampa"},
+    {"c": "#f0f0f0", "t": "Nieve / sal"}, {"c": "#0064c8", "t": "Agua / pozas"}, {"c": "#0096a0", "t": "Humedal"}
+  ]
+}

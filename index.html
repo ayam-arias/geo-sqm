@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQM 3D · Atlas geoambiental de litio, yodo y nitratos · GeoIAN</title>
+<meta name="description" content="Atlas 3D abierto de las faenas de SQM en Chile (Coya Sur, María Elena, Nueva Victoria, Salar de Atacama): imágenes satelitales, maquetas 3D, sismicidad, aluviones, volcanes, uso de suelo, clima de evaporación y carga de imágenes de dron.">
+<meta property="og:title" content="SQM 3D · Atlas geoambiental · GeoIAN">
+<meta property="og:description" content="Litio, yodo y nitratos del Norte Grande en 3D. Curso de fotogrametría con drones.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<!-- ============ SPLASH ============ -->
+<div id="splash">
+  <div class="stk" aria-hidden="true">
+    <i style="width:220px;background:#e6dc3a;animation-delay:.1s"></i>
+    <i style="width:180px;background:#7ab51d;animation-delay:.25s"></i>
+    <i style="width:140px;background:#2bb0a0;animation-delay:.4s"></i>
+    <i style="width:100px;background:#0a6fb5;animation-delay:.55s"></i>
+  </div>
+  <h1><b>SQM</b> <i>3D</i> · ATLAS GEOAMBIENTAL</h1>
+  <p>Litio, yodo y nitratos del Norte Grande en tres dimensiones: faenas, pozas de evaporación, pilas de lixiviación, sismicidad, aluviones, volcanes, uso de suelo y clima de evaporación. Plataforma abierta para el curso de fotogrametría con drones · terreno Coya Sur – María Elena.</p>
+  <button class="btn pri" id="enter">ENTRAR AL ATLAS</button>
+  <div class="by">BY <img src="assets/geoian-logo.svg" alt="GeoIAN"></div>
+</div>
+
+<div id="map"></div>
+
+<!-- ============ BARRA SUPERIOR ============ -->
+<header id="top" class="glass">
+  <div class="brand">
+    <img class="mark" src="assets/favicon.svg" alt="">
+    <div><h1><b>SQM</b> <i>3D</i> · Atlas geoambiental</h1><small>Litio · Yodo · Nitratos · Chile</small></div>
+  </div>
+  <nav id="tabs">
+    <button class="on" data-go="mapa">Mapa 3D</button>
+    <a href="proceso.html">Proceso 3D</a>
+    <button id="openDrone">Dron</button>
+    <button id="tour">▶ Recorrido</button>
+    <button id="openSrc">Fuentes</button>
+  </nav>
+  <div id="eco">
+    <a href="https://ayam-arias.github.io/chile-3d/" target="_blank" rel="noopener">Chile 3D</a>
+    <a href="https://ayam-arias.github.io/geo-cencosud/" target="_blank" rel="noopener">Geo Cencosud</a>
+    <a href="https://ayam-arias.github.io/gnss-cti00335/" target="_blank" rel="noopener">GNSS</a>
+    <a href="https://ayam-arias.github.io" target="_blank" rel="noopener">Portafolio</a>
+  </div>
+</header>
+
+<!-- ============ PANEL IZQUIERDO ============ -->
+<aside id="left" class="glass">
+  <div class="sec"><input id="q" placeholder="Buscar faena, producto o comuna…" autocomplete="off"></div>
+  <div class="scroll">
+    <div class="sec"><h3>Faenas y plantas <span id="nfa"></span></h3><div id="list"></div></div>
+    <div class="sec" id="layers">
+      <h3>Capas</h3>
+      <div class="grp">Base</div>
+      <div class="lay"><label><input type="radio" name="base" value="esri" checked> Satélite Esri (alta resolución)</label></div>
+      <div class="lay"><label><input type="radio" name="base" value="s2"> Sentinel-2 por año</label></div>
+      <div id="s2box" style="display:none;padding:4px 2px 6px">
+        <input type="range" id="s2y" min="0" max="6" value="6" step="1"><div class="row" style="justify-content:space-between;font-size:11px;color:var(--muted)"><span>2018</span><b id="s2lab" style="color:var(--sqm-verde)">2024</b><span>2024</span></div>
+        <div class="row" style="margin-top:4px"><button class="btn" id="s2play">▶ Animar cambio de pozas</button></div>
+      </div>
+      <div class="lay"><label><input type="radio" name="base" value="topo"> Relieve sombreado</label></div>
+      <div class="grp">Minería</div>
+      <div class="lay"><label><input type="checkbox" class="sw" data-l="modelos" checked> Maquetas 3D de faenas</label></div>
+      <div class="lay"><label><input type="checkbox" class="sw" data-l="rutas" checked> Rutas logísticas y agua de mar</label></div>
+      <div class="lay"><label><input type="checkbox" class="sw" data-l="osm"> Huellas reales OSM (en vivo)</label></div>
+      <div class="lay"><label><input type="checkbox" class="sw" data-l="landcover"> Uso de suelo ESA WorldCover</label></div>
+      <div id="lcleg" class="leg" style="display:none"></div>
+      <div class="grp">Amenazas</div>
+      <div class="lay"><label><input type="checkbox" class="sw" data-l="sismos" checked> Sismicidad USGS (M≥3, 1 año)</label></div>
+      <div class="lay"><label><input type="checkbox" class="sw" data-l="sismos3d"> Sismos en columnas 3D</label></div>
+      <div class="lay"><label><input type="checkbox" class="sw" data-l="hist"> Grandes terremotos</label></div>
+      <div class="lay"><label><input type="checkbox" class="sw" data-l="volcanes" checked> Volcanes</label></div>
+      <div class="lay"><label><input type="checkbox" class="sw" data-l="aluviones" checked> Aluviones históricos</label></div>
+      <div class="grp">Medio ambiente</div>
+      <div class="lay"><label><input type="checkbox" class="sw" data-l="protegidas" checked> Humedales y áreas protegidas</label></div>
+      <div class="lay"><label><input type="checkbox" class="sw" data-l="saturada" checked> Zona saturada MP10</label></div>
+      <div class="lay"><label><input type="checkbox" class="sw" data-l="fotos"> Fotos locales (Wikimedia Commons)</label></div>
+      <div class="lay"><label><input type="checkbox" class="sw" data-l="dron" checked> Imágenes de dron</label></div>
+      <div class="leg" style="margin-top:8px">
+        <span><i style="background:#ffd54a"></i>Sismo 0–70 km</span><span><i style="background:#ff9f43"></i>70–150 km</span><span><i style="background:#ff4d5e"></i>&gt;150 km</span>
+      </div>
+    </div>
+    <div class="sec src" id="stamp">Cargando datos…</div>
+  </div>
+</aside>
+
+<!-- ============ FICHA DERECHA ============ -->
+<aside id="right" class="glass off"><div class="scroll" id="ficha"></div></aside>
+
+<!-- ============ HERRAMIENTAS ============ -->
+<div id="tools">
+  <button class="glass on" id="b3d" title="Vista 3D / 2D">3D</button>
+  <button class="glass" id="bRot" title="Rotación automática">⟳</button>
+  <button class="glass" id="bHome" title="Vista general">⌂</button>
+  <button class="glass" id="bShot" title="Captura PNG">📷</button>
+  <button class="glass" id="bFull" title="Pantalla completa">⛶</button>
+</div>
+<div id="exag" class="glass">Exageración del relieve: <b id="exv">1.6×</b><input type="range" id="ex" min="0" max="4" step="0.1" value="1.6"></div>
+
+<!-- ============ DOCK DE INDICADORES ============ -->
+<section id="dock" class="glass">
+  <div class="dt">
+    <button class="on" data-d="prod">Producción</button>
+    <button data-d="clima">Clima y evaporación</button>
+    <button data-d="sis">Sismicidad</button>
+    <span class="st" id="dst"></span>
+  </div>
+  <div class="dc" id="d-prod">
+    <div class="cbox"><h5>Litio · NovaAndino</h5><div class="big">233 <small>kt LCE 2025</small></div><div class="src" style="margin-top:6px">+14 % vs 2024 (205 kt). Meta 2026: 260 kt LCE.</div></div>
+    <div class="cbox"><h5>Yodo</h5><div class="big">≈37 % <small>del yodo mundial</small></div><div class="src" style="margin-top:6px">TEA: 900 L/s de agua de mar → capacidad ≈ 23 kt/año.</div></div>
+    <div class="cbox"><h5>Litio · kt LCE</h5><canvas id="cProd"></canvas></div>
+    <div class="cbox"><h5>Ingresos 2025 · MUS$</h5><canvas id="cIng"></canvas></div>
+  </div>
+  <div class="dc" id="d-clima" style="display:none">
+    <div class="cbox"><h5 id="climaT">Evapotranspiración</h5><div class="big" id="etBig">–</div><div class="src" id="climaS">Selecciona una faena.</div></div>
+    <div class="cbox w3"><h5>Últimos 7 días + pronóstico 7 días (Open-Meteo)</h5><canvas id="cClima"></canvas></div>
+  </div>
+  <div class="dc" id="d-sis" style="display:none">
+    <div class="cbox"><h5>Sismos M≥3 · último año</h5><div class="big" id="sisN">–</div><div class="src" id="sisS"></div></div>
+    <div class="cbox w3"><h5>Magnitud vs fecha (color = profundidad)</h5><canvas id="cSis"></canvas></div>
+  </div>
+</section>
+
+<div id="foot">
+  Datos: SQM, SEA, SMA, MMA, USGS, Open-Meteo, ESA, EOX, Esri, OSM, Wikimedia. Maquetas esquemáticas y coordenadas aproximadas · Uso educativo.
+  Colores inspirados en la identidad de SQM; sitio personal sin vínculo oficial con SQM, NovaAndino Litio ni la FACH. ·
+  <a href="https://github.com/ayam-arias" target="_blank" rel="noopener">GitHub</a> ·
+  <a href="https://www.linkedin.com/in/ian-arias-carrasco/" target="_blank" rel="noopener">LinkedIn</a> ·
+  <a href="https://ayam-arias.github.io" target="_blank" rel="noopener">Portafolio</a> · Ian Arias · Análisis Geoespacial
+</div>
+
+<!-- ============ MODAL DRON ============ -->
+<div class="modal" id="mDrone"><div class="box glass">
+  <div class="row" style="justify-content:space-between"><h2>Imágenes de dron y terreno</h2><button class="btn" data-close>✕</button></div>
+  <p class="src">Arrastra fotos JPG del dron (con GPS en EXIF/XMP) o un ortomosaico <b>GeoTIFF</b> (EPSG:4326, 3857, UTM WGS84 o SIRGAS 18S/19S). Todo se procesa en tu navegador y queda guardado en este equipo (IndexedDB). Para publicarlo para todo el curso, sigue "Publicar en el repositorio".</p>
+  <div id="drop">⬆ Suelta aquí tus archivos o haz clic<br><small class="src">JPG / PNG / TIF · fotos de dron, fotos de terreno con GPS, ortomosaicos de Pix4D, Metashape u ODM</small><input type="file" id="dfile" multiple accept=".jpg,.jpeg,.png,.tif,.tiff" hidden></div>
+  <div class="row" style="flex-wrap:wrap;margin-bottom:10px">
+    <span class="src">FOV horizontal para huella estimada:</span><input type="number" id="fov" value="84" min="20" max="120" style="width:60px;background:#0b1a2e;color:#fff;border:1px solid var(--border);border-radius:6px;padding:4px"> °
+    <button class="btn" id="dExport">Exportar GeoJSON</button><button class="btn" id="dClear">Borrar todo</button>
+  </div>
+  <div id="dlist"></div>
+  <details style="margin-top:12px"><summary class="btn" style="display:inline-block">Publicar en el repositorio (para todo el curso)</summary>
+    <ol class="src" style="line-height:1.7">
+      <li>Exporta el ortomosaico como <b>PNG o JPG</b> en EPSG:4326 (≤ 8 MB) o deja las fotos JPG originales reducidas a 1600 px.</li>
+      <li>Súbelas a <code>data/drone/</code> del repositorio (botón "Add file → Upload files" en GitHub).</li>
+      <li>Agrega una entrada en <code>data/drone/manifest.json</code>: foto <code>{"tipo":"foto","nombre":"…","autor":"…","url":"data/drone/x.jpg","lat":-22.40,"lon":-69.62}</code> u ortomosaico <code>{"tipo":"orto","nombre":"…","url":"data/drone/orto.png","bounds":[oeste,sur,este,norte]}</code>.</li>
+      <li>Haz "Commit changes". En 2–4 minutos aparece en el atlas para todos.</li>
+    </ol>
+  </details>
+</div></div>
+
+<!-- ============ MODAL FUENTES ============ -->
+<div class="modal" id="mSrc"><div class="box glass">
+  <div class="row" style="justify-content:space-between"><h2>Fuentes y método (APA 7)</h2><button class="btn" data-close>✕</button></div>
+  <div class="blk"><h4>Método</h4>
+  <p>Las faenas se ubicaron con coordenadas aproximadas desde fuentes públicas y se representan con maquetas 3D esquemáticas construidas a partir de parámetros publicados (por ejemplo, pilas de lixiviación de 90 m × 400–500 m × 6–10 m; pozas de evaporación en secuencia halita → silvinita → carnalita → bischofita → litio). Las huellas reales provienen de OpenStreetMap (Overpass API). La sismicidad proviene del catálogo FDSN del USGS con cascada: JSON del repositorio (actualizado por GitHub Actions) → API en vivo → demo sintética etiquetada. Clima y evapotranspiración FAO-56 provienen del modelo Open-Meteo; MP10 del modelo CAMS (referencial, no oficial; ver SINCA).</p></div>
+  <div class="blk"><h4>Referencias</h4><div id="refs" class="src"></div></div>
+</div></div>
+
+<div id="toast" class="glass"></div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js"></script>
+<script src="assets/modelos.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/drone.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+name: Actualizar datos SQM 3D
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"   # sismos cada 6 h (UTC)
+    - cron: "41 9 * * 1"     # OSM los lunes
+  workflow_dispatch:
+    inputs:
+      solo:
+        description: "Tareas (sismos, osm o ambas separadas por espacio)"
+        default: "sismos osm"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Ejecutar pipeline
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python scripts/pipeline.py ${{ github.event.inputs.solo }}
+          elif [ "${{ github.event.schedule }}" = "41 9 * * 1" ]; then
+            python scripts/pipeline.py osm sismos
+          else
+            python scripts/pipeline.py sismos
+          fi
+      - name: Commit solo si hay cambios
+        run: |
+          git config user.name "geoian-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "datos: actualización automática $(TZ=America/Santiago date '+%Y-%m-%d %H:%M')"
+          git pull --rebase origin main
+          git push
