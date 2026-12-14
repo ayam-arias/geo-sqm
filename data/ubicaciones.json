@@ -1,1 +1,40 @@
-{"nota":"Opcional: posiciones verificadas {id:{lat,lon,name}}. Si está vacío, el atlas consulta OpenStreetMap y guarda caché local.","items":{}}
+{
+ "nota": "Posiciones verificadas sobre Esri World Imagery (14-12-2026) y fuentes oficiales.",
+ "items": {
+  "nueva-victoria": {
+   "lat": -20.9113,
+   "lon": -69.6318,
+   "name": "verificada en imagen: planta y pilas de lixiviación"
+  },
+  "pampa-blanca": {
+   "lat": -23.075,
+   "lon": -69.661,
+   "name": "verificada en imagen: pilas; ref. oficial 23°08′S 69°38′W"
+  },
+  "salar-del-carmen": {
+   "lat": -23.6364,
+   "lon": -70.2619,
+   "name": "verificada: acceso de faena UTM 19S 371291 E / 7385460 N"
+  },
+  "salar-atacama": {
+   "lat": -23.505,
+   "lon": -68.38,
+   "name": "verificada en imagen: centro del campo de pozas"
+  },
+  "coya-sur": {
+   "lat": -22.3972,
+   "lon": -69.628,
+   "name": "verificada en imagen"
+  },
+  "maria-elena": {
+   "lat": -22.3456,
+   "lon": -69.6619,
+   "name": "verificada en imagen; mina El Toco al NE"
+  },
+  "pedro-de-valdivia": {
+   "lat": -22.596,
+   "lon": -69.654,
+   "name": "verificada en imagen: ripios"
+  }
+ }
+}

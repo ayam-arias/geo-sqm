@@ -115,7 +115,7 @@
     const feats = []; S.faenas.forEach(f => { const m = SQMModelos.build(f); f._labels = m.labels; feats.push(...m.fc.features); });
     map.getSource('modelos').setData(fc(feats));
     if (S.sel) { renderFicha(S.sel); subLabels(S.sel); }
-    toast(`✔ ${n} faenas ajustadas a su posición real en OpenStreetMap`);
+    if (!fix.nota) toast(`✔ ${n} faenas ajustadas a su posición real en OpenStreetMap`);
   }
   function matchOSM(els) {
     const out = {}, ok = t => t && (t.landuse || t.man_made || t.industrial || t.building || t.place || t.historic || t.landuse === 'quarry' || t.harbour || t.operator);
@@ -276,7 +276,7 @@
       </ul></div>
       <div class="blk"><h4>Fotos de la zona · Wikimedia Commons</h4><div class="gal" id="gal"><p class="src">Buscando…</p></div></div>
       <div class="blk"><h4>Fuentes</h4>${(f.fuentes || []).map(k => S.refs[k] ? `<p class="src" style="padding-left:14px;text-indent:-14px;margin:0 0 5px">${linkify(esc(S.refs[k]))}</p>` : '').join('')}
-        ${f.verif ? `<div class="warn" style="color:#7ab51d;border-color:rgba(122,181,29,.4);background:rgba(122,181,29,.08)">✔ Posición ajustada a OpenStreetMap: ${esc(f.verif)}</div>` : ''}<div class="warn">Ubicación ${esc(f.precision)}. La imagen satelital y el relieve son reales; las maquetas (capa opcional) son esquemáticas.</div></div>`;
+        ${f.verif ? `<div class="warn" style="color:#7ab51d;border-color:rgba(122,181,29,.4);background:rgba(122,181,29,.08)">✔ Posición verificada: ${esc(f.verif)}</div>` : ''}<div class="warn">Ubicación ${esc(f.precision)}. La imagen satelital y el relieve son reales; las maquetas (capa opcional) son esquemáticas.</div></div>`;
     $('#right').classList.remove('off'); $('#tools').classList.remove('full'); $('#exag').classList.remove('full');
     $('#fx').onclick = closeFicha;
     $('#fDron').onclick = () => $('#openDrone').click();
