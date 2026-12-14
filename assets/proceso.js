@@ -320,13 +320,21 @@ async function real(id) {
   // luces nocturnas de la planta
   const glowC = document.createElement('canvas'); glowC.width = glowC.height = 64; const gg = glowC.getContext('2d'), rg = gg.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, 'rgba(255,220,150,1)'); rg.addColorStop(0.3, 'rgba(255,190,90,.6)'); rg.addColorStop(1, 'rgba(255,160,60,0)'); gg.fillStyle = rg; gg.fillRect(0, 0, 64, 64);
   const glowT = new THREE.CanvasTexture(glowC), night = [];
-  for (let i = 0; i < 40; i++) {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-    const a = Math.random() * 6.28, r = Math.random() * (f.tipo === 'salar' ? 25 : 9); sp.userData.xz = [Math.cos(a) * r, Math.sin(a) * r]; sp.scale.setScalar(2 + Math.random() * 3); sp.visible = false; scene.add(sp); night.push(sp);
+  // luces sobre estructuras: píxeles muy claros (techos, acopios) en el centro del recorte
+  const cand = [];
+  try {
+    const sc = document.createElement('canvas'); sc.width = sc.height = 256; const sg2 = sc.getContext('2d'); sg2.drawImage(img, 0, 0, 256, 256);
+    const sd = sg2.getImageData(0, 0, 256, 256).data;
+    for (let y = 40; y < 216; y++) for (let x = 40; x < 216; x++) { const o = (y * 256 + x) * 4; if (sd[o] > 205 && sd[o + 1] > 205 && sd[o + 2] > 200) cand.push([x / 256 * 200 - 100, y / 256 * 200 - 100]); }
+  } catch (e) { }
+  for (let i = 0; i < 90; i++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0.85 }));
+    const c = cand.length ? cand[Math.floor(Math.random() * cand.length)] : [(Math.random() - 0.5) * 30, (Math.random() - 0.5) * 30];
+    sp.userData.xz = c; sp.scale.setScalar(0.8 + Math.random() * 1.4); sp.visible = false; scene.add(sp); night.push(sp);
   }
   scene.userData.night = night;
   realState = { geo, elev, mn, U };
-  let lift = 0.5, ex0 = 1.5;
+  let lift = 0.8, ex0 = 1.5;
   const apply = ex => {
     ex0 = ex; const pos = geo.attributes.position, pp = pgeo.attributes.position;
     for (let v = 0; v < pos.count; v++) { const y = (elev[v] - mn) / U * ex; pos.setY(v, y); pp.setY(v, y + lift); }
@@ -359,8 +367,8 @@ let hora = 'dia';
 const HORAS = {
   dia: { top: '#1d5d9b', bot: '#cfe3f0', sun: [70, 160, 50], sc: '#fff6e6', si: 2.4, hi: 0.75, hc: '#cfe8ff', exp: 1.05 },
   tarde: { top: '#2a6aa8', bot: '#f1dcb8', sun: [150, 75, 70], sc: '#ffd9a0', si: 2.1, hi: 0.55, hc: '#ffe3bd', exp: 1.0 },
-  atardecer: { top: '#272a5c', bot: '#ff9450', sun: [210, 20, 40], sc: '#ff8040', si: 1.7, hi: 0.32, hc: '#ffa070', exp: 0.95 },
-  noche: { top: '#01040d', bot: '#0b1733', sun: [-90, 130, -70], sc: '#9fb7ff', si: 0.4, hi: 0.13, hc: '#5070b0', exp: 0.95 }
+  atardecer: { top: '#2b2f6b', bot: '#ffa463', sun: [200, 55, 60], sc: '#ffa060', si: 2.0, hi: 0.6, hc: '#ffc9a0', exp: 1.08 },
+  noche: { top: '#01040d', bot: '#0b1733', sun: [-90, 130, -70], sc: '#a9c0ff', si: 0.55, hi: 0.22, hc: '#5a78c0', exp: 1.0 }
 };
 function setHora(h) {
   hora = h; const H = HORAS[h]; if (!scene) return;
