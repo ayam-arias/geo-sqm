@@ -40,15 +40,19 @@
         esri: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19, attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics' },
         s2: { type: 'raster', tiles: [s2url(2024)], tileSize: 256, maxzoom: 15, attribution: '<a href="https://s2maps.eu">Sentinel-2 cloudless</a> © EOX (Copernicus Sentinel modificado) CC BY-NC-SA 4.0' },
         lc: { type: 'raster', tiles: ['https://services.terrascope.be/wmts/v2?layer=WORLDCOVER_2021_MAP&style=default&tilematrixset=EPSG:3857&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/png&TileMatrix=EPSG:3857:{z}&TileCol={x}&TileRow={y}'], tileSize: 256, maxzoom: 13, attribution: 'ESA WorldCover 2021 (CC BY 4.0)' },
-        dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: 'Terreno: Mapzen / AWS Terrain Tiles' },
+        ref: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19 },
+        vial: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19 },
+        dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 15, attribution: 'Terreno: Mapzen / AWS Terrain Tiles' },
         dem2: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14 }
       },
       layers: [
         { id: 'bg', type: 'background', paint: { 'background-color': '#0c1b2b' } },
-        { id: 'esri', type: 'raster', source: 'esri', paint: { 'raster-saturation': 0.08, 'raster-contrast': 0.06 } },
+        { id: 'esri', type: 'raster', source: 'esri', paint: { 'raster-saturation': 0.12, 'raster-contrast': 0.08, 'raster-fade-duration': 250 } },
         { id: 's2', type: 'raster', source: 's2', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 600 } },
         { id: 'hill', type: 'hillshade', source: 'dem2', layout: { visibility: 'none' }, paint: { 'hillshade-shadow-color': '#02070d', 'hillshade-highlight-color': '#cfe6c0', 'hillshade-accent-color': '#3a5a2a', 'hillshade-exaggeration': 0.7 } },
-        { id: 'lc', type: 'raster', source: 'lc', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.7 } }
+        { id: 'lc', type: 'raster', source: 'lc', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.7 } },
+        { id: 'vial', type: 'raster', source: 'vial', paint: { 'raster-opacity': 0.75 } },
+        { id: 'ref', type: 'raster', source: 'ref', paint: { 'raster-opacity': 0.95 } }
       ]
     },
     center: [-69.2, -22.2], zoom: 5.6, pitch: 50, bearing: -12, maxPitch: 85,
@@ -59,7 +63,9 @@
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
 
-  map.on('load', async () => {
+  let booted = false;
+  const boot = async () => {
+    if (booted) return; booted = true;
     map.setTerrain({ source: 'dem', exaggeration: 1.6 });
     try { map.setSky({ 'sky-color': '#0b3d6b', 'horizon-color': '#9cc9e6', 'fog-color': '#d6e7f1', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.35, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 10, 1, 12, 0] }); } catch (e) { }
     await loadData();
@@ -67,10 +73,13 @@
     buildList();
     buildCharts();
     loadQuakes();
+    snapOSM();
     if (window.SQMDrone) window.SQMDrone.init(map, S);
     const h = decodeURIComponent(location.hash.slice(1));
     if (h && S.faenas.find(f => f.id === h)) { $('#splash').classList.add('out'); select(S.faenas.find(f => f.id === h)); }
-  });
+  };
+  map.on('style.load', boot); map.on('load', boot);
+  const poll = setInterval(() => { if (booted) clearInterval(poll); else if (map.isStyleLoaded()) { clearInterval(poll); boot(); } }, 400);
 
   /* ---------------- DATOS ---------------- */
   async function loadData() {
@@ -81,6 +90,48 @@
     $('#lcleg').innerHTML = ((a && a.uso_suelo_leyenda) || []).map(l => `<span><i style="background:${l.c}"></i>${l.t}</span>`).join('');
   }
   const linkify = s => s.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+
+  /* ---------------- AJUSTE DE POSICIONES A OSM ---------------- */
+  async function snapOSM() {
+    let fix = null;
+    try { fix = await getJSON('data/ubicaciones.json'); if (!fix.items || !Object.keys(fix.items).length) fix = null; } catch (e) { }
+    if (!fix) { try { const c = JSON.parse(localStorage.getItem('sqm3d-ubic') || 'null'); if (c && Date.now() - c.t < 7 * 864e5) fix = c; } catch (e) { } }
+    if (!fix) {
+      try {
+        const q = '[out:json][timeout:40];(nwr["operator"~"SQM",i](-26,-71.5,-19.5,-67.5);nwr["name"~"SQM|Coya Sur|Nueva Victoria|Salar del Carmen|Pedro de Valdivia|Pampa Blanca|Patillos",i]["highway"!~"."](-26,-71.5,-19.5,-67.5););out center tags;';
+        const j = await getJSON('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+        fix = { t: Date.now(), items: matchOSM(j.elements || []) };
+        try { localStorage.setItem('sqm3d-ubic', JSON.stringify(fix)); } catch (e) { }
+      } catch (e) { return; }
+    }
+    let n = 0;
+    S.faenas.forEach((f, i) => {
+      const u = fix.items[f.id]; if (!u) return;
+      if (hav(f.lat, f.lon, u.lat, u.lon) > 40) return;
+      f.lat = u.lat; f.lon = u.lon; f.verif = u.name; n++;
+      S.mk.faenas[i].setLngLat([f.lon, f.lat]);
+    });
+    if (!n) return;
+    const feats = []; S.faenas.forEach(f => { const m = SQMModelos.build(f); f._labels = m.labels; feats.push(...m.fc.features); });
+    map.getSource('modelos').setData(fc(feats));
+    if (S.sel) { renderFicha(S.sel); subLabels(S.sel); }
+    toast(`✔ ${n} faenas ajustadas a su posición real en OpenStreetMap`);
+  }
+  function matchOSM(els) {
+    const out = {}, ok = t => t && (t.landuse || t.man_made || t.industrial || t.building || t.place || t.historic || t.landuse === 'quarry' || t.harbour || t.operator);
+    S.faenas.forEach(f => {
+      const re = new RegExp(f.osm || '^$', 'i'); let best = null;
+      els.forEach(e => {
+        const t = e.tags || {}, c = e.center || (e.lat ? { lat: e.lat, lon: e.lon } : null); if (!c || !ok(t)) return;
+        if (!re.test((t.name || '') + ' ' + (t.operator || ''))) return;
+        const d = hav(f.lat, f.lon, c.lat, c.lon); if (d > 30) return;
+        const score = d - (t.landuse === 'industrial' || t.man_made === 'works' ? 6 : 0) - (/sqm/i.test(t.operator || '') ? 4 : 0);
+        if (!best || score < best.s) best = { s: score, lat: +c.lat.toFixed(5), lon: +c.lon.toFixed(5), name: t.name || t.operator || 'elemento OSM ' + e.id };
+      });
+      if (best) out[f.id] = best;
+    });
+    return out;
+  }
 
   /* ---------------- CAPAS ---------------- */
   function addLayers() {
@@ -114,7 +165,7 @@
     const feats = [];
     S.faenas.forEach(f => { const m = SQMModelos.build(f); f._labels = m.labels; feats.push(...m.fc.features); });
     map.addSource('modelos', { type: 'geojson', data: fc(feats) });
-    map.addLayer({ id: 'modelos', type: 'fill-extrusion', source: 'modelos', minzoom: 9.5, paint: {
+    map.addLayer({ id: 'modelos', type: 'fill-extrusion', source: 'modelos', minzoom: 9.5, layout: { visibility: 'none' }, paint: {
       'fill-extrusion-color': ['get', 'color'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': ['get', 'b'],
       'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 9.5, 0, 10.5, 0.95], 'fill-extrusion-vertical-gradient': true } });
     // OSM real
@@ -175,9 +226,8 @@
   function select(f, opts) {
     if (!f) return; S.sel = f; buildList();
     history.replaceState(null, '', '#' + f.id);
-    const z = f.tipo === 'salar' ? 12.2 : f.tipo === 'agua' ? 13 : 13.7;
-    const off = f.tipo === 'salar' ? [-0.03, 0.0] : [0, 0];
-    map.flyTo({ center: [f.lon + off[0], f.lat + off[1]], zoom: z, pitch: 64, bearing: (opts && opts.bearing) || -25, duration: (opts && opts.dur) || 4200, essential: true, curve: 1.6 });
+    const z = f.tipo === 'salar' ? 12.4 : f.tipo === 'agua' ? 14.6 : 14.4;
+    map.flyTo({ center: [f.lon, f.lat], zoom: z, pitch: 68, bearing: (opts && opts.bearing) || -25, duration: (opts && opts.dur) || 4200, essential: true, curve: 1.6 });
     renderFicha(f);
     subLabels(f);
     loadClima(f);
@@ -216,7 +266,7 @@
         <div class="live" style="margin-top:6px" id="liveA"><div><b>…</b><small>MP10 (CAMS)</small></div><div><b>…</b><small>MP2,5 (CAMS)</small></div><div><b>…</b><small>Humedad</small></div></div></div>
       <div class="blk"><h4>Descripción</h4><p>${esc(f.descripcion)}</p></div>
       <div class="blk"><h4>Proceso productivo</h4><ol>${f.proceso.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
-        <div class="row" style="margin-top:8px;flex-wrap:wrap"><a class="btn pri" href="proceso.html#${proceso}">Ver proceso en 3D</a><button class="btn" id="fDron">Subir imágenes de dron aquí</button><button class="btn" id="fOsm">Huellas reales OSM</button></div></div>
+        <div class="row" style="margin-top:8px;flex-wrap:wrap"><a class="btn pri" href="proceso.html#real-${f.id}">🛰 Sitio real 3D</a><a class="btn" href="proceso.html#${proceso}">Proceso 3D</a><button class="btn" id="fDron">Subir imágenes de dron aquí</button><button class="btn" id="fOsm">Huellas reales OSM</button></div></div>
       <div class="blk"><h4>Medio ambiente</h4><ul>${f.ambiente.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>
       <div class="blk"><h4>Riesgo y amenazas (cálculo en vivo)</h4><ul>
         <li><b>${q50.length}</b> sismos M≥3 a ≤ 50 km en el último año${q50.length ? ` (máx. M ${qmax.toFixed(1)})` : ''}.</li>
@@ -226,7 +276,7 @@
       </ul></div>
       <div class="blk"><h4>Fotos de la zona · Wikimedia Commons</h4><div class="gal" id="gal"><p class="src">Buscando…</p></div></div>
       <div class="blk"><h4>Fuentes</h4>${(f.fuentes || []).map(k => S.refs[k] ? `<p class="src" style="padding-left:14px;text-indent:-14px;margin:0 0 5px">${linkify(esc(S.refs[k]))}</p>` : '').join('')}
-        <div class="warn">⚠ Ubicación ${esc(f.precision)}. Maqueta 3D esquemática con parámetros publicados; para geometría real usa ortomosaico RPAS u OSM.</div></div>`;
+        ${f.verif ? `<div class="warn" style="color:#7ab51d;border-color:rgba(122,181,29,.4);background:rgba(122,181,29,.08)">✔ Posición ajustada a OpenStreetMap: ${esc(f.verif)}</div>` : ''}<div class="warn">Ubicación ${esc(f.precision)}. La imagen satelital y el relieve son reales; las maquetas (capa opcional) son esquemáticas.</div></div>`;
     $('#right').classList.remove('off'); $('#tools').classList.remove('full'); $('#exag').classList.remove('full');
     $('#fx').onclick = closeFicha;
     $('#fDron').onclick = () => $('#openDrone').click();
@@ -402,6 +452,7 @@
     const set = ids => ids.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', vis));
     if (l === 'modelos') { set(['modelos']); subVis(); }
     else if (l === 'rutas') set(['rutas', 'rutas-d']);
+    else if (l === 'etiquetas') set(['ref', 'vial']);
     else if (l === 'sismos') set(['sismos']);
     else if (l === 'sismos3d') { set(['sismos3d']); if (on) { map.easeTo({ zoom: Math.min(map.getZoom(), 6.4), pitch: 70, duration: 2000 }); toast('Columnas: altura ∝ magnitud, color = profundidad'); } }
     else if (l === 'hist') showMk(S.mk.hist, on);

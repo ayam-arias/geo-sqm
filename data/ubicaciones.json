@@ -1,0 +1,1 @@
+{"nota":"Opcional: posiciones verificadas {id:{lat,lon,name}}. Si está vacío, el atlas consulta OpenStreetMap y guarda caché local.","items":{}}

@@ -225,24 +225,101 @@ function caliche() {
     <p class="src">Desde 2026, Nueva Victoria usa agua de mar sin desalar (proyecto TEA, 900 L/s desde Puerto Patillos).</p>`;
 }
 
+
+/* ==================== 3) SITIO REAL 3D (imagen satelital + relieve reales) ==================== */
+let FAENAS = null, realState = null;
+const TZ = { salar: 13, puerto: 16, agua: 16 };
+const lon2x = (lon, z) => (lon + 180) / 360 * 2 ** z * 256;
+const lat2y = (lat, z) => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z * 256; };
+const loadImg = u => new Promise((ok, ko) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ko(new Error(u)); i.src = u; });
+async function mosaic(z, tx0, ty0, n, url) {
+  const c = document.createElement('canvas'); c.width = c.height = n * 256; const g = c.getContext('2d');
+  const jobs = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) jobs.push(loadImg(url(z, tx0 + i, ty0 + j)).then(im => g.drawImage(im, i * 256, j * 256)).catch(() => { }));
+  await Promise.all(jobs); return c;
+}
+async function real(id) {
+  base('#2f75b5', '#dfe9ef', '#b89c74', '#a38962');
+  scene.children.filter(o => o.isMesh && o.geometry.type === 'PlaneGeometry').forEach(o => o.visible = false);
+  const token = mode;
+  if (!FAENAS) FAENAS = (await (await fetch('data/faenas.json')).json()).faenas;
+  const f = FAENAS.find(x => x.id === id) || FAENAS[0];
+  $('#info').innerHTML = `<h2>🛰 Sitio real 3D</h2>
+    <select id="rsel" style="width:100%;margin:6px 0;padding:8px;border-radius:9px;background:#0b1a2e;color:#fff;border:1px solid var(--border)">${FAENAS.map(x => `<option value="${x.id}" ${x.id === f.id ? 'selected' : ''}>${x.nombre}</option>`).join('')}</select>
+    <p class="src">Relieve real (AWS Terrain Tiles) cubierto con la imagen satelital real (Esri World Imagery). Gira, acerca y compara con el ortomosaico del curso.</p>
+    <div class="row" style="justify-content:space-between;font-size:12px"><span>Exageración vertical</span><b id="rexv">1,5×</b></div>
+    <input type="range" id="rex" min="0.5" max="5" step="0.1" value="1.5">
+    <div id="rstat" class="live" style="margin-top:8px"><div><b>…</b><small>Resolución</small></div><div><b>…</b><small>Área</small></div><div><b>…</b><small>Cota mín–máx</small></div></div>
+    <p id="now" class="src" style="margin-top:8px">Descargando imagen satelital y relieve…</p>
+    <div class="row" style="flex-wrap:wrap;margin-top:6px"><a class="btn" href="index.html#${f.id}">Abrir en el mapa</a><button class="btn" id="rshot">📷 Captura</button></div>`;
+  $('#rsel').onchange = e => { mode = ''; setMode('real-' + e.target.value); };
+  const z = TZ[f.tipo] || 15, n = 8;
+  const cx = lon2x(f.lon, z), cy = lat2y(f.lat, z);
+  const tx0 = Math.floor(cx / 256 - n / 2), ty0 = Math.floor(cy / 256 - n / 2);
+  const zd = Math.min(z - 2, 13), k = 2 ** (z - zd), dx0 = Math.floor(tx0 / k), dy0 = Math.floor(ty0 / k), dn = Math.ceil((tx0 + n) / k) - dx0 + 1;
+  const [img, dem] = await Promise.all([
+    mosaic(z, tx0, ty0, n, (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`),
+    mosaic(zd, dx0, dy0, dn, (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`)
+  ]);
+  if (mode !== token) return;
+  let D; try { D = dem.getContext('2d').getImageData(0, 0, dem.width, dem.height).data; } catch (e) { D = null; }
+  const mpp = 156543.03 * Math.cos(f.lat * Math.PI / 180) / 2 ** z, W = n * 256 * mpp, U = W / 200, SEG = 255;
+  const geo = new THREE.PlaneGeometry(200, 200, SEG, SEG); geo.rotateX(-Math.PI / 2);
+  const elev = new Float32Array((SEG + 1) ** 2); let mn = 1e9, mx = -1e9;
+  for (let j = 0; j <= SEG; j++) for (let i = 0; i <= SEG; i++) {
+    const gx = (tx0 * 256 + i / SEG * n * 256) / k - dx0 * 256, gy = (ty0 * 256 + j / SEG * n * 256) / k - dy0 * 256;
+    let e = 0;
+    if (D) { const px = Math.min(dem.width - 1, Math.max(0, Math.round(gx))), py = Math.min(dem.height - 1, Math.max(0, Math.round(gy))), o = (py * dem.width + px) * 4; e = D[o] * 256 + D[o + 1] + D[o + 2] / 256 - 32768; }
+    if (e < -500 || e > 7000) e = 0;
+    elev[j * (SEG + 1) + i] = e; mn = Math.min(mn, e); mx = Math.max(mx, e);
+  }
+  const t = new THREE.CanvasTexture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: t, roughness: 1, metalness: 0 }));
+  mesh.receiveShadow = mesh.castShadow = true; scene.add(mesh);
+  // base / falda
+  const sk = new THREE.Mesh(new THREE.BoxGeometry(200, 4, 200), M('#3b3026')); sk.position.y = -2.2; scene.add(sk);
+  const sun = scene.userData.sun; sun.intensity = 1.7; sun.position.set(90, 110, -60);
+  scene.fog = new THREE.Fog('#dfe9ef', 260, 700);
+  realState = { geo, elev, mn, U };
+  const apply = ex => { const pos = geo.attributes.position; for (let v = 0; v < pos.count; v++) pos.setY(v, (elev[v] - mn) / U * ex); pos.needsUpdate = true; geo.computeVertexNormals(); sk.scale.y = 1; };
+  apply(1.5);
+  $('#rex').oninput = e => { const v = +e.target.value; $('#rexv').textContent = fmt(v) + '×'; apply(v); };
+  // etiquetas de faenas dentro del recorte
+  FAENAS.forEach(x => {
+    const lx = (lon2x(x.lon, z) - tx0 * 256) / (n * 256) * 200 - 100, lz = (lat2y(x.lat, z) - ty0 * 256) / (n * 256) * 200 - 100;
+    if (Math.abs(lx) < 98 && Math.abs(lz) < 98) { const e = elev[Math.round((lz + 100) / 200 * SEG) * (SEG + 1) + Math.round((lx + 100) / 200 * SEG)] || mn; label('📍 ' + x.nombre.split(' (')[0], new THREE.Vector3(lx, (e - mn) / U * 1.5 + 5, lz)); }
+  });
+  const st = $('#rstat').children;
+  st[0].innerHTML = `<b>${fmt(mpp)} m/px</b><small>Resolución</small>`;
+  st[1].innerHTML = `<b>${fmt((W / 1000) ** 2)} km²</b><small>${fmt(W / 1000)} × ${fmt(W / 1000)} km</small>`;
+  st[2].innerHTML = `<b>${Math.round(mn)}–${Math.round(mx)} m</b><small>s. n. m.</small>`;
+  $('#now').innerHTML = D ? `Centro: ${f.lat.toFixed(4)}, ${f.lon.toFixed(4)} · ${f.comuna}. Imagen © Esri, Maxar, Earthstar Geographics.` : 'El relieve no se pudo leer; se muestra plano.';
+  $('#rshot').onclick = () => { R.render(scene, cam); const a = document.createElement('a'); a.download = `sitio_real_${f.id}.png`; a.href = cv.toDataURL('image/png'); a.click(); };
+  cam.position.set(110, 95, 135); ctl.target.set(0, 0, 0);
+  upd = () => { };
+}
+
 /* ==================== Control ==================== */
 function setMode(m) {
   if (m === mode) return; mode = m; dispose(); p = 0; $('#t').value = 0;
-  document.querySelectorAll('.mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
-  (m === 'caliche' ? caliche : salmuera)();
+  const isReal = m.startsWith('real');
+  document.querySelectorAll('.mode button').forEach(b => b.classList.toggle('on', isReal ? b.dataset.m === 'real' : b.dataset.m === m));
+  ['#play', '#t', '#tlab', '#pwarn'].forEach(q => $(q).style.display = isReal ? 'none' : '');
+  if (isReal) real(m.slice(5) || 'coya-sur'); else (m === 'caliche' ? caliche : salmuera)();
   history.replaceState(null, '', '#' + m); ctl.autoRotate = true;
 }
-document.querySelectorAll('.mode button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+document.querySelectorAll('.mode button').forEach(b => b.onclick = () => setMode(b.dataset.m === 'real' ? 'real-coya-sur' : b.dataset.m));
 $('#t').oninput = e => { p = e.target.value / 1000; };
 $('#play').onclick = () => { playing = !playing; $('#play').textContent = playing ? '❚❚ Pausa' : '▶ Reproducir'; };
 $('#play').textContent = '❚❚ Pausa';
 function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
-setMode(location.hash === '#caliche' ? 'caliche' : 'salmuera');
+const H = location.hash.slice(1);
+setMode(H.startsWith('real') ? (H.length > 5 ? H : 'real-coya-sur') : H === 'caliche' ? 'caliche' : 'salmuera');
 const clock = new THREE.Clock();
 (function loop() {
   const dt = Math.min(clock.getDelta(), 0.05), time = clock.elapsedTime;
   if (playing) { p += dt / 40; if (p > 1.02) p = 0; $('#t').value = Math.min(1000, p * 1000); }
-  upd(time, dt); ctl.update(); R.render(scene, cam); drawLabels();
+  if (scene) { upd(time, dt); ctl.update(); R.render(scene, cam); drawLabels(); }
   requestAnimationFrame(loop);
 })();

@@ -29,16 +29,16 @@
 <div id="labels"></div>
 <header id="top" class="glass">
   <div class="brand"><img class="mark" src="assets/favicon.svg" alt=""><div><h1><b>SQM</b> <i>3D</i> · Proceso</h1><small>Laboratorio 3D interactivo</small></div></div>
-  <nav id="tabs"><a href="index.html">Mapa 3D</a><a class="on" href="#">Proceso 3D</a><a href="index.html#coya-sur">Coya Sur</a></nav>
+  <nav id="tabs"><a href="index.html">Mapa 3D</a><a class="on" href="proceso.html">Proceso 3D</a><a href="index.html#coya-sur">Coya Sur</a></nav>
   <div id="eco"><a href="https://ayam-arias.github.io" target="_blank" rel="noopener">Portafolio</a><a href="https://github.com/ayam-arias" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/ian-arias-carrasco/" target="_blank" rel="noopener">LinkedIn</a></div>
 </header>
 
 <aside id="pp" class="glass">
-  <div class="mode"><button class="btn" data-m="salmuera">💧 Salmuera → Litio</button><button class="btn" data-m="caliche">⛏️ Caliche → Yodo</button></div>
+  <div class="mode"><button class="btn" data-m="salmuera">💧 Salmuera → Litio</button><button class="btn" data-m="caliche">⛏️ Caliche → Yodo</button></div><div class="mode" style="margin-top:-4px"><button class="btn" data-m="real">🛰 Sitio real 3D (satélite + relieve)</button></div>
   <div id="info"></div>
   <div class="row" style="margin:8px 0 2px"><button class="btn pri" id="play">▶ Reproducir</button><span class="src" id="tlab" style="margin-left:auto"></span></div>
   <input type="range" id="t" min="0" max="1000" value="0">
-  <div class="warn">Modelo didáctico simplificado: escalas y tiempos aproximados a partir de fuentes públicas (Torres et al., 2024; SQM, s. f.). No representa una instalación real.</div>
+  <div class="warn" id="pwarn">Modelo didáctico simplificado: escalas y tiempos aproximados a partir de fuentes públicas (Torres et al., 2024; SQM, s. f.). No representa una instalación real.</div>
   <p class="src" style="margin-top:10px">GeoIAN · Ian Arias · Análisis Geoespacial · <a href="https://github.com/ayam-arias">GitHub</a></p>
 </aside>
 <div id="hint" class="glass">🖱 Arrastra para orbitar · rueda para zoom · clic derecho para desplazar</div>

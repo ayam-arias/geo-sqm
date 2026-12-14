@@ -17,6 +17,7 @@ Plataforma abierta en 3D de las faenas de SQM en el Norte Grande de Chile, cread
 | Mapa 3D | Terreno 3D, imágenes Esri y Sentinel-2 por año (2018–2024), maquetas 3D esquemáticas de 9 faenas (pozas, pilas, plantas, puerto), rutas logísticas animadas y aducción de agua de mar TEA. |
 | Medio ambiente | Humedales y áreas protegidas (Soncor/Chaxa, Llamara, Tamarugal, Quillagua), zona saturada MP10 de María Elena, uso de suelo ESA WorldCover, MP10/MP2,5 (CAMS) y evapotranspiración FAO-56 en vivo. |
 | Amenazas | Sismicidad USGS del último año (puntos y columnas 3D), grandes terremotos, volcanes y aluviones históricos; cálculo por faena (sismos a ≤ 50 km, volcán y humedal más cercanos). |
+| Sitio real 3D | Relieve real (AWS Terrain Tiles) con imagen satelital real (Esri World Imagery) de cada faena, hasta 2,2 m/px, con exageración vertical y captura PNG. Las posiciones se ajustan automáticamente a OpenStreetMap. |
 | Proceso 3D | Laboratorio Three.js: salmuera → pozas de evaporación → concentrado de litio; caliche → pila de lixiviación → yodo prilado. |
 | Dron | Carga de fotos JPG con GPS (huella estimada con altura y rumbo DJI) y ortomosaicos/DSM GeoTIFF directo en el navegador; exportación GeoJSON; galería compartida vía `data/drone/manifest.json`. |
 | Fotos locales | Imágenes georreferenciadas de Wikimedia Commons con autor y licencia. |
