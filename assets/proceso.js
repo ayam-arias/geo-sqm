@@ -35,7 +35,13 @@ function base(skyTop, skyBot, groundA, groundB) {
   const c = document.createElement('canvas'); c.width = 2; c.height = 256; const g = c.getContext('2d');
   const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, skyTop); gr.addColorStop(1, skyBot); g.fillStyle = gr; g.fillRect(0, 0, 2, 256);
   scene.background = new THREE.CanvasTexture(c); scene.fog = new THREE.Fog(skyBot, 160, 520);
-  scene.add(new THREE.HemisphereLight('#cfe8ff', '#8a6d4a', 0.75));
+  const hemi = new THREE.HemisphereLight('#cfe8ff', '#8a6d4a', 0.75); scene.add(hemi); scene.userData.hemi = hemi;
+  // estrellas (visibles de noche)
+  const sg = new THREE.BufferGeometry(), sp = new Float32Array(1500 * 3);
+  for (let i = 0; i < 1500; i++) { const u = Math.random() * 2 * Math.PI, v = Math.random() * 0.45 * Math.PI, r = 900; sp[i * 3] = r * Math.cos(u) * Math.cos(v); sp[i * 3 + 1] = r * Math.sin(v) + 20; sp[i * 3 + 2] = r * Math.sin(u) * Math.cos(v); }
+  sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#ffffff', size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.9 }));
+  stars.visible = false; scene.add(stars); scene.userData.stars = stars;
   const sun = new THREE.DirectionalLight('#fff3dc', 2.4); sun.position.set(80, 120, 40); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -140, right: 140, top: 140, bottom: -140, far: 500 });
   scene.add(sun); scene.userData.sun = sun;
@@ -131,7 +137,6 @@ function salmuera() {
       vp[i * 3 + 1] = front > 0.05 ? ponds[0].y + 1.3 + vs[i] * 9 : -99;
     }
     vap.geometry.attributes.position.needsUpdate = true; vap.material.opacity = 0.25 + 0.4 * Math.max(0, Math.sin(time * 0.3));
-    const s = scene.userData.sun; s.position.set(Math.cos(time * 0.15) * 140, 90 + Math.sin(time * 0.15) * 40, 60);
     if (front >= N - 0.2) { tk.position.x += dt * 14; if (tk.position.x > 175) tk.position.x = 66; }
     const li = 0.2 * Math.pow(30, clamp(front, 0, N - 1) / (N - 1));
     $('#tlab').textContent = `Mes ${fmt(meses)} de ≈ 18`;
@@ -210,7 +215,6 @@ function caliche() {
     holes.forEach((h, i) => h.scale.y = p < 0.1 ? 1 + 6 * Math.max(0, Math.sin(time * 6 + i)) : 1);
     tk.position.x = -50 + ((time * 6) % 40); tk.visible = p < 0.15;
     tower.material.emissive = new THREE.Color(p > 0.55 ? '#2a1a4a' : '#000000');
-    const s = scene.userData.sun; s.position.set(Math.cos(time * 0.15) * 140, 100, 60 + Math.sin(time * 0.15) * 60);
     $('#tlab').textContent = `Ciclo ${Math.round(p * 100)} %`;
     $('#iv').textContent = Math.round(ext * 100) + ' %'; $('#im').style.width = ext * 100 + '%';
     const f = [...FASES].reverse().find(x => p >= x[0]); $('#now').textContent = f[1];
@@ -249,9 +253,12 @@ async function real(id) {
     <p class="src">Relieve real (AWS Terrain Tiles) cubierto con la imagen satelital real (Esri World Imagery). Gira, acerca y compara con el ortomosaico del curso.</p>
     <div class="row" style="justify-content:space-between;font-size:12px"><span>Exageración vertical</span><b id="rexv">1,5×</b></div>
     <input type="range" id="rex" min="0.5" max="5" step="0.1" value="1.5">
+    <div class="row" style="justify-content:space-between;font-size:12px"><span>Relieve de pozas en 3D</span><b id="rliftv">–</b></div>
+    <input type="range" id="rlift" min="0" max="2" step="0.05" value="0.5">
+    <p class="src" id="rpond" style="margin:4px 0 0"></p>
     <div id="rstat" class="live" style="margin-top:8px"><div><b>…</b><small>Resolución</small></div><div><b>…</b><small>Área</small></div><div><b>…</b><small>Cota mín–máx</small></div></div>
     <p id="now" class="src" style="margin-top:8px">Descargando imagen satelital y relieve…</p>
-    <div class="row" style="flex-wrap:wrap;margin-top:6px"><a class="btn" href="index.html#${f.id}">Abrir en el mapa</a><button class="btn" id="rshot">📷 Captura</button></div>`;
+    <div class="row" style="flex-wrap:wrap;margin-top:6px"><a class="btn" href="faenas.html">⟵ Panel</a><a class="btn" href="index.html#${f.id}">Mapa</a><button class="btn" id="rshot">📷 Captura</button></div>`;
   $('#rsel').onchange = e => { mode = ''; setMode('real-' + e.target.value); };
   const z = TZ[f.tipo] || 15, n = 8;
   const cx = lon2x(f.lon, z), cy = lat2y(f.lat, z);
@@ -278,12 +285,50 @@ async function real(id) {
   mesh.receiveShadow = mesh.castShadow = true; scene.add(mesh);
   // base / falda
   const sk = new THREE.Mesh(new THREE.BoxGeometry(200, 4, 200), M('#3b3026')); sk.position.y = -2.2; scene.add(sk);
-  const sun = scene.userData.sun; sun.intensity = 1.7; sun.position.set(90, 110, -60);
+  scene.userData.sunK = 0.72;
   scene.fog = new THREE.Fog('#dfe9ef', 260, 700);
+  // ---- Detección automática de pozas por color (agua/salmuera) ----
+  const MS = 1024, mc = document.createElement('canvas'); mc.width = mc.height = MS; const mg = mc.getContext('2d'); mg.drawImage(img, 0, 0, MS, MS);
+  let px = null; try { px = mg.getImageData(0, 0, MS, MS); } catch (e) { }
+  let npond = 0;
+  if (px) {
+    const d = px.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2], mx2 = Math.max(r, g, b), mn2 = Math.min(r, g, b), sat = mx2 ? (mx2 - mn2) / mx2 : 0;
+      const agua = sat > 0.22 && mx2 > 45 && (b > r + 12 || g > r + 22) && !(g > b + 40 && r > 90);
+      const val = agua ? 255 : 0; if (agua) npond++;
+      d[i] = d[i + 1] = d[i + 2] = val; d[i + 3] = 255;
+    }
+    mg.putImageData(px, 0, 0);
+  }
+  const pondKm2 = npond / (MS * MS) * (W / 1000) ** 2;
+  const mTex = new THREE.CanvasTexture(mc);
+  const pgeo = geo.clone();
+  const pmat = new THREE.MeshPhysicalMaterial({ map: t, alphaMap: mTex, alphaTest: 0.5, roughness: 0.06, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05, color: '#e8f6ff', emissive: '#0a3550', emissiveIntensity: 0.15 });
+  const pond = new THREE.Mesh(pgeo, pmat); pond.castShadow = true; pond.receiveShadow = true;
+  pond.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaMap: mTex, alphaTest: 0.5 });
+  pond.visible = npond > 50; scene.add(pond);
+  // luces nocturnas de la planta
+  const glowC = document.createElement('canvas'); glowC.width = glowC.height = 64; const gg = glowC.getContext('2d'), rg = gg.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, 'rgba(255,220,150,1)'); rg.addColorStop(0.3, 'rgba(255,190,90,.6)'); rg.addColorStop(1, 'rgba(255,160,60,0)'); gg.fillStyle = rg; gg.fillRect(0, 0, 64, 64);
+  const glowT = new THREE.CanvasTexture(glowC), night = [];
+  for (let i = 0; i < 40; i++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    const a = Math.random() * 6.28, r = Math.random() * (f.tipo === 'salar' ? 25 : 9); sp.userData.xz = [Math.cos(a) * r, Math.sin(a) * r]; sp.scale.setScalar(2 + Math.random() * 3); sp.visible = false; scene.add(sp); night.push(sp);
+  }
+  scene.userData.night = night;
   realState = { geo, elev, mn, U };
-  const apply = ex => { const pos = geo.attributes.position; for (let v = 0; v < pos.count; v++) pos.setY(v, (elev[v] - mn) / U * ex); pos.needsUpdate = true; geo.computeVertexNormals(); sk.scale.y = 1; };
+  let lift = 0.5, ex0 = 1.5;
+  const apply = ex => {
+    ex0 = ex; const pos = geo.attributes.position, pp = pgeo.attributes.position;
+    for (let v = 0; v < pos.count; v++) { const y = (elev[v] - mn) / U * ex; pos.setY(v, y); pp.setY(v, y + lift); }
+    pos.needsUpdate = pp.needsUpdate = true; geo.computeVertexNormals(); pgeo.computeVertexNormals(); sk.scale.y = 1;
+    night.forEach(sp => { const [x, z] = sp.userData.xz, i = Math.round((x + 100) / 200 * SEG), j = Math.round((z + 100) / 200 * SEG); sp.position.set(x, ((elev[j * (SEG + 1) + i] || mn) - mn) / U * ex + 1.2, z); });
+  };
   apply(1.5);
   $('#rex').oninput = e => { const v = +e.target.value; $('#rexv').textContent = fmt(v) + '×'; apply(v); };
+  $('#rlift').oninput = e => { lift = +e.target.value; $('#rliftv').textContent = fmt(lift * U) + ' m (exag.)'; apply(ex0); };
+  $('#rliftv').textContent = fmt(lift * U) + ' m (exag.)';
+  $('#rpond').innerHTML = npond > 50 ? `<b style="color:var(--agua)">${fmt(pondKm2)} km²</b> de pozas/agua detectadas en el recorte (${fmt(npond / (MS * MS) * 100)} %) · detección automática por color, aproximada` : 'No se detectan pozas en este recorte.';
   // etiquetas de faenas dentro del recorte
   FAENAS.forEach(x => {
     const lx = (lon2x(x.lon, z) - tx0 * 256) / (n * 256) * 200 - 100, lz = (lat2y(x.lat, z) - ty0 * 256) / (n * 256) * 200 - 100;
@@ -299,13 +344,38 @@ async function real(id) {
   upd = () => { };
 }
 
+
+/* ==================== Hora del día ==================== */
+let hora = 'dia';
+const HORAS = {
+  dia: { top: '#1d5d9b', bot: '#cfe3f0', sun: [70, 160, 50], sc: '#fff6e6', si: 2.4, hi: 0.75, hc: '#cfe8ff', exp: 1.05 },
+  tarde: { top: '#2a6aa8', bot: '#f1dcb8', sun: [150, 75, 70], sc: '#ffd9a0', si: 2.1, hi: 0.55, hc: '#ffe3bd', exp: 1.0 },
+  atardecer: { top: '#272a5c', bot: '#ff9450', sun: [210, 20, 40], sc: '#ff8040', si: 1.7, hi: 0.32, hc: '#ffa070', exp: 0.95 },
+  noche: { top: '#01040d', bot: '#0b1733', sun: [-90, 130, -70], sc: '#9fb7ff', si: 0.4, hi: 0.13, hc: '#5070b0', exp: 0.95 }
+};
+function setHora(h) {
+  hora = h; const H = HORAS[h]; if (!scene) return;
+  const c = document.createElement('canvas'); c.width = 2; c.height = 256; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, H.top); gr.addColorStop(1, H.bot); g.fillStyle = gr; g.fillRect(0, 0, 2, 256);
+  if (scene.background && scene.background.dispose) scene.background.dispose();
+  scene.background = new THREE.CanvasTexture(c);
+  if (scene.fog) scene.fog.color.set(H.bot);
+  const s = scene.userData.sun; s.position.set(...H.sun); s.color.set(H.sc); s.intensity = H.si * (scene.userData.sunK || 1);
+  const he = scene.userData.hemi; he.intensity = H.hi; he.color.set(H.hc);
+  R.toneMappingExposure = H.exp;
+  scene.userData.stars.visible = h === 'noche';
+  (scene.userData.night || []).forEach(o => o.visible = h === 'noche' || h === 'atardecer');
+  document.querySelectorAll('#hora button').forEach(b => b.classList.toggle('on', b.dataset.h === h));
+}
+document.querySelectorAll('#hora button').forEach(b => b.onclick = () => setHora(b.dataset.h));
+
 /* ==================== Control ==================== */
 function setMode(m) {
   if (m === mode) return; mode = m; dispose(); p = 0; $('#t').value = 0;
   const isReal = m.startsWith('real');
   document.querySelectorAll('.mode button').forEach(b => b.classList.toggle('on', isReal ? b.dataset.m === 'real' : b.dataset.m === m));
   ['#play', '#t', '#tlab', '#pwarn'].forEach(q => $(q).style.display = isReal ? 'none' : '');
-  if (isReal) real(m.slice(5) || 'coya-sur'); else (m === 'caliche' ? caliche : salmuera)();
+  if (isReal) real(m.slice(5) || 'coya-sur').then(() => setHora(hora)); else { (m === 'caliche' ? caliche : salmuera)(); setHora(hora); }
   history.replaceState(null, '', '#' + m); ctl.autoRotate = true;
 }
 document.querySelectorAll('.mode button').forEach(b => b.onclick = () => setMode(b.dataset.m === 'real' ? 'real-coya-sur' : b.dataset.m));

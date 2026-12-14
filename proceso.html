@@ -11,8 +11,8 @@
   #pp{position:absolute;top:82px;left:12px;width:360px;max-height:calc(100% - 94px);overflow:auto;z-index:10;padding:16px}
   #pp h2{font-size:15px;margin-bottom:4px}
   .mode{display:flex;gap:6px;margin:10px 0}
-  .mode button{flex:1}
-  .mode .on{background:linear-gradient(135deg,var(--sqm-verde),var(--sqm-azul));border:0;color:#fff}
+  .mode button{flex:1;padding:7px 4px;font-size:11.5px}
+  .mode .on,#hora .on{background:linear-gradient(135deg,var(--sqm-verde),var(--sqm-azul));border:0;color:#fff}
   .stage{display:flex;align-items:center;gap:8px;font-size:12px;padding:5px 6px;border-radius:8px;margin-bottom:3px;transition:.25s}
   .stage i{width:14px;height:14px;border-radius:4px;flex:none}
   .stage.on{background:rgba(122,181,29,.16);outline:1px solid var(--sqm-verde)}
@@ -29,12 +29,12 @@
 <div id="labels"></div>
 <header id="top" class="glass">
   <div class="brand"><img class="mark" src="assets/favicon.svg" alt=""><div><h1><b>SQM</b> <i>3D</i> · Proceso</h1><small>Laboratorio 3D interactivo</small></div></div>
-  <nav id="tabs"><a href="index.html">Mapa 3D</a><a class="on" href="proceso.html">Proceso 3D</a><a href="index.html#coya-sur">Coya Sur</a></nav>
+  <nav id="tabs"><a href="index.html">Mapa 3D</a><a href="faenas.html">Panel</a><a class="on" href="proceso.html">Proceso 3D</a><a href="index.html#coya-sur">Coya Sur</a></nav>
   <div id="eco"><a href="https://ayam-arias.github.io" target="_blank" rel="noopener">Portafolio</a><a href="https://github.com/ayam-arias" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/ian-arias-carrasco/" target="_blank" rel="noopener">LinkedIn</a></div>
 </header>
 
 <aside id="pp" class="glass">
-  <div class="mode"><button class="btn" data-m="salmuera">💧 Salmuera → Litio</button><button class="btn" data-m="caliche">⛏️ Caliche → Yodo</button></div><div class="mode" style="margin-top:-4px"><button class="btn" data-m="real">🛰 Sitio real 3D (satélite + relieve)</button></div>
+  <div class="mode"><button class="btn" data-m="salmuera">💧 Salmuera → Litio</button><button class="btn" data-m="caliche">⛏️ Caliche → Yodo</button></div><div class="mode" style="margin-top:-4px"><button class="btn" data-m="real">🛰 Sitio real 3D (satélite + relieve)</button></div><div class="mode" id="hora" style="margin-top:-4px"><button class="btn on" data-h="dia">☀️ Día</button><button class="btn" data-h="tarde">🌤 Tarde</button><button class="btn" data-h="atardecer">🌇 Atardecer</button><button class="btn" data-h="noche">🌙 Noche</button></div>
   <div id="info"></div>
   <div class="row" style="margin:8px 0 2px"><button class="btn pri" id="play">▶ Reproducir</button><span class="src" id="tlab" style="margin-left:auto"></span></div>
   <input type="range" id="t" min="0" max="1000" value="0">

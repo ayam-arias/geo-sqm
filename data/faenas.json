@@ -63,7 +63,14 @@
     "sea-rca-086-2019",
     "sqm-infografia"
    ],
-   "osm": "coya sur"
+   "osm": "coya sur",
+   "superficie": [
+    {
+     "k": "Ampliación DIA 2025 (pozas, acopios, PTS II)",
+     "km2": 1.52,
+     "fuente": "df-coyasur-2025"
+    }
+   ]
   },
   {
    "id": "maria-elena",
@@ -121,7 +128,8 @@
     "pda-mariaelena",
     "dto37-2004"
    ],
-   "osm": "mar[ií]a elena"
+   "osm": "mar[ií]a elena",
+   "superficie": []
   },
   {
    "id": "pedro-de-valdivia",
@@ -161,7 +169,8 @@
     "redimin-pdv",
     "sqm-faenas"
    ],
-   "osm": "pedro de valdivia"
+   "osm": "pedro de valdivia",
+   "superficie": []
   },
   {
    "id": "tocopilla",
@@ -201,7 +210,8 @@
     "minvu-tocopilla",
     "meteored-tocopilla-2026"
    ],
-   "osm": "sqm|nitratos|puerto"
+   "osm": "sqm|nitratos|puerto",
+   "superficie": []
   },
   {
    "id": "nueva-victoria",
@@ -260,7 +270,14 @@
     "sma-nv-2013",
     "emol-yodo-2026"
    ],
-   "osm": "nueva victoria"
+   "osm": "nueva victoria",
+   "superficie": [
+    {
+     "k": "Propiedad minera",
+     "km2": 697.93,
+     "fuente": "sqm-trs-nv-2026"
+    }
+   ]
   },
   {
    "id": "patillos",
@@ -303,7 +320,8 @@
     "reporteminero-tea",
     "guiaminera-tea"
    ],
-   "osm": "patillos|sqm"
+   "osm": "patillos|sqm",
+   "superficie": []
   },
   {
    "id": "pampa-blanca",
@@ -340,7 +358,14 @@
     "sqm-trs-2026",
     "df-yodo"
    ],
-   "osm": "pampa blanca"
+   "osm": "pampa blanca",
+   "superficie": [
+    {
+     "k": "Propiedad minera",
+     "km2": 512.01,
+     "fuente": "sqm-trs-pb-2026"
+    }
+   ]
   },
   {
    "id": "salar-atacama",
@@ -398,7 +423,14 @@
     "mining-novandino",
     "uchile-codelco-2025"
    ],
-   "osm": "sqm|mop|salar"
+   "osm": "sqm|mop|salar",
+   "superficie": [
+    {
+     "k": "Pozas de evaporación solar",
+     "km2": 42,
+     "fuente": "sqm-infografia"
+    }
+   ]
   },
   {
    "id": "salar-del-carmen",
@@ -439,7 +471,8 @@
     "sqm-20f-historia",
     "wiki-aluvion-1991"
    ],
-   "osm": "salar del carmen|carmen|sqm"
+   "osm": "salar del carmen|carmen|sqm",
+   "superficie": []
   }
  ],
  "rutas": [
