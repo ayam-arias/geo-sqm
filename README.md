@@ -65,7 +65,7 @@ MapLibre GL JS 4 · Three.js 0.160 · Chart.js 4 · exifr · geotiff.js · proj4
 ## Avisos
 
 - Coordenadas aproximadas y maquetas **esquemáticas** construidas con parámetros publicados; no representan la geometría real ni información interna de ninguna empresa.
-- Colores inspirados en la identidad de SQM. Proyecto educativo personal **sin vínculo oficial** con SQM, NovaAndino Litio, Codelco ni la FACH. No usa logos de terceros.
+- Colores inspirados en la identidad de SQM. Proyecto educativo personal **sin vínculo oficial** con SQM, NovaAndino Litio ni Codelco. No usa logos de terceros.
 - Sentinel-2 cloudless © EOX (CC BY-NC-SA 4.0, uso no comercial); ESA WorldCover (CC BY 4.0); © OpenStreetMap (ODbL); imágenes Esri según sus términos.
 
 ## Créditos y autor
