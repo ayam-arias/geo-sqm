@@ -299,7 +299,7 @@
       $('#climaS').innerHTML = `Evapotranspiración de referencia FAO-56 (Open-Meteo). Indicador del poder evaporante del clima: clave para pozas solares. Radiación hoy: ${fmt.format(d.shortwave_radiation_sum[i])} MJ/m².`;
       const ch = S.charts.clima; ch.data.labels = d.time.map(t => t.slice(5).split('-').reverse().join('/'));
       ch.data.datasets[0].data = et; ch.data.datasets[1].data = d.shortwave_radiation_sum; ch.data.datasets[2].data = d.wind_speed_10m_max;
-      ch.data.datasets[0].backgroundColor = d.time.map((t, k) => k === i ? '#ff8a1f' : k < i ? '#7ab51d' : 'rgba(122,181,29,.45)');
+      ch.data.datasets[0].backgroundColor = d.time.map((t, k) => k === i ? '#E8772A' : k < i ? '#21A9D8' : 'rgba(33,169,216,.45)');
       ch.update();
       const H = $('#liveA'); if (H) H.children[2].innerHTML = `<b>${c.relative_humidity_2m} %</b><small>Humedad</small>`;
     } catch (e) { const L = $('#liveW'); if (L) L.innerHTML = '<div class="src" style="grid-column:span 3">Clima no disponible (sin conexión a Open-Meteo).</div>'; }
@@ -307,7 +307,7 @@
       const a = await getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?${base}&current=pm10,pm2_5`);
       if (S.sel !== f) return;
       const H = $('#liveA'); if (!H) return;
-      const col = v => v > 150 ? 'var(--rojo)' : v > 100 ? 'var(--naranjo)' : v > 50 ? 'var(--amarillo)' : 'var(--sqm-verde)';
+      const col = v => v > 150 ? 'var(--rojo)' : v > 100 ? 'var(--naranjo)' : v > 50 ? 'var(--amarillo)' : 'var(--geo-naranjo)';
       H.children[0].innerHTML = `<b style="color:${col(a.current.pm10)}">${fmt.format(a.current.pm10)}</b><small>MP10 µg/m³ (CAMS)</small>`;
       H.children[1].innerHTML = `<b>${fmt.format(a.current.pm2_5)}</b><small>MP2,5 µg/m³ (CAMS)</small>`;
     } catch (e) { }

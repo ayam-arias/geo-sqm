@@ -5,20 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Proceso 3D · Pozas de evaporación y lixiviación de caliche · SQM 3D · GeoIAN</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/styles.css?v=20261214d">
+<link rel="stylesheet" href="assets/styles.css?v=20261225">
 <style>
   #c3{position:fixed;inset:0}
+  #labels{position:fixed;inset:0;overflow:hidden;pointer-events:none}
   #pp{position:absolute;top:82px;left:12px;width:360px;max-height:calc(100% - 94px);overflow:auto;z-index:10;padding:16px}
   #pp h2{font-size:15px;margin-bottom:4px}
   .mode{display:flex;gap:6px;margin:10px 0}
   .mode button{flex:1;padding:7px 4px;font-size:11.5px}
-  .mode .on,#hora .on{background:linear-gradient(135deg,var(--sqm-verde),var(--sqm-azul));border:0;color:#fff}
+  .mode .on,#hora .on{background:linear-gradient(135deg,var(--geo-naranjo-2),var(--geo-cian-2));border:0;color:#fff}
   .stage{display:flex;align-items:center;gap:8px;font-size:12px;padding:5px 6px;border-radius:8px;margin-bottom:3px;transition:.25s}
   .stage i{width:14px;height:14px;border-radius:4px;flex:none}
-  .stage.on{background:rgba(122,181,29,.16);outline:1px solid var(--sqm-verde)}
-  .meter{height:10px;border-radius:6px;background:#0b1a2e;overflow:hidden;margin:4px 0 10px}
+  .stage.on{background:rgba(232,119,42,.16);outline:1px solid var(--geo-naranjo)}
+  .meter{height:10px;border-radius:6px;background:#1B2843;overflow:hidden;margin:4px 0 10px}
   .meter b{display:block;height:100%;background:linear-gradient(90deg,#1f6fd1,#2cc39a,#f2e14a);width:0;transition:width .3s}
-  .lab3{position:absolute;z-index:5;pointer-events:none;transform:translate(-50%,-100%);font-size:10.5px;font-weight:700;color:#fff;background:rgba(6,41,77,.85);border:1px solid rgba(122,181,29,.55);padding:2px 7px;border-radius:7px;white-space:nowrap;text-transform:uppercase;letter-spacing:.05em}
+  .lab3{position:absolute;z-index:5;pointer-events:none;transform:translate(-50%,-100%);font-size:10.5px;font-weight:700;color:#fff;background:rgba(27,42,74,.85);border:1px solid rgba(232,119,42,.55);padding:2px 7px;border-radius:7px;white-space:nowrap;text-transform:uppercase;letter-spacing:.05em}
   #hint{position:absolute;right:16px;bottom:14px;z-index:6;font-size:11px;color:var(--muted);padding:6px 10px}
   @media (max-width:820px){#pp{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:44vh}}
 </style>
@@ -30,7 +31,7 @@
 <header id="top" class="glass">
   <div class="brand"><img class="mark" src="assets/favicon.svg" alt=""><div><h1><b>SQM</b> <i>3D</i> · Proceso</h1><small>Laboratorio 3D interactivo</small></div></div>
   <nav id="tabs"><a href="index.html">Mapa 3D</a><a href="faenas.html">Panel</a><a class="on" href="proceso.html">Proceso 3D</a><a href="index.html#coya-sur">Coya Sur</a></nav>
-  <div id="eco"><a href="https://ayam-arias.github.io" target="_blank" rel="noopener">Portafolio</a><a href="https://github.com/ayam-arias" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/ian-arias-carrasco/" target="_blank" rel="noopener">LinkedIn</a></div>
+  <div id="eco"><a href="https://ayam-arias.github.io" target="_blank" rel="noopener">Portafolio</a><a href="https://github.com/ayam-arias" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/ian-arias/" target="_blank" rel="noopener">LinkedIn</a></div>
 </header>
 
 <aside id="pp" class="glass">
@@ -43,6 +44,6 @@
 </aside>
 <div id="hint" class="glass">🖱 Arrastra para orbitar · rueda para zoom · clic derecho para desplazar</div>
 
-<script type="module" src="assets/proceso.js?v=20261214d"></script>
+<script type="module" src="assets/proceso.js?v=20261225"></script>
 </body>
 </html>

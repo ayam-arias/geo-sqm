@@ -249,7 +249,7 @@ async function real(id) {
   if (!FAENAS) FAENAS = (await (await fetch('data/faenas.json', { cache: 'no-cache' })).json()).faenas;
   const f = FAENAS.find(x => x.id === id) || FAENAS[0];
   $('#info').innerHTML = `<h2>🛰 Sitio real 3D</h2>
-    <select id="rsel" style="width:100%;margin:6px 0;padding:8px;border-radius:9px;background:#0b1a2e;color:#fff;border:1px solid var(--border)">${FAENAS.map(x => `<option value="${x.id}" ${x.id === f.id ? 'selected' : ''}>${x.nombre}</option>`).join('')}</select>
+    <select id="rsel" style="width:100%;margin:6px 0;padding:8px;border-radius:9px;background:#1B2843;color:#fff;border:1px solid var(--border)">${FAENAS.map(x => `<option value="${x.id}" ${x.id === f.id ? 'selected' : ''}>${x.nombre}</option>`).join('')}</select>
     <p class="src">Relieve real (AWS Terrain Tiles) cubierto con la imagen satelital real (Esri World Imagery). Gira, acerca y compara con el ortomosaico del curso.</p>
     <div class="row" style="justify-content:space-between;font-size:12px"><span>Exageración vertical</span><b id="rexv">1,5×</b></div>
     <input type="range" id="rex" min="0.5" max="5" step="0.1" value="1.5">

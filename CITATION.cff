@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Si usa este material, cítelo con estos datos."
+type: software
+title: "SQM 3D: atlas geoambiental de litio, yodo y nitratos"
+date-released: "2026-12-25"
+abstract: "Atlas web 3D de las faenas de litio, yodo y nitratos del norte de Chile, con datos públicos y fines educativos."
+authors:
+  - given-names: "Ian"
+    family-names: "Arias-Carrasco"
+    orcid: "https://orcid.org/0009-0000-6518-7572"
+    affiliation: "Instituto Profesional Santo Tomás; Instituto Profesional AIEP"
+license: MIT
+repository-code: "https://github.com/ayam-arias/geo-sqm"
+url: "https://ayam-arias.github.io/geo-sqm/"
+keywords:
+  - "litio"
+  - "minería"
+  - "atlas 3D"
+  - "Chile"
+  - "SIG web"

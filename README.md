@@ -2,9 +2,9 @@
 
 # SQM 3D · Atlas geoambiental de litio, yodo y nitratos
 
-[![GitHub Pages](https://img.shields.io/badge/demo-GitHub%20Pages-7ab51d?logo=github)](https://ayam-arias.github.io/geo-sqm/)
+[![GitHub Pages](https://img.shields.io/badge/demo-GitHub%20Pages-E8772A?logo=github)](https://ayam-arias.github.io/geo-sqm/)
 [![Datos](https://github.com/ayam-arias/geo-sqm/actions/workflows/update.yml/badge.svg)](https://github.com/ayam-arias/geo-sqm/actions/workflows/update.yml)
-![Licencia](https://img.shields.io/badge/licencia-MIT-0a6fb5)
+![Licencia](https://img.shields.io/badge/licencia-MIT-1B2A4A)
 
 Plataforma abierta en 3D de las faenas de SQM en el Norte Grande de Chile, creada para el **curso de fotogrametría con drones** (terreno: **Coya Sur – María Elena**, Región de Antofagasta).
 
@@ -65,12 +65,22 @@ MapLibre GL JS 4 · Three.js 0.160 · Chart.js 4 · exifr · geotiff.js · proj4
 ## Avisos
 
 - Coordenadas aproximadas y maquetas **esquemáticas** construidas con parámetros publicados; no representan la geometría real ni información interna de ninguna empresa.
-- Colores inspirados en la identidad de SQM. Proyecto educativo personal **sin vínculo oficial** con SQM, NovaAndino Litio ni Codelco. No usa logos de terceros.
+- Interfaz con la paleta GeoIAN. Proyecto educativo personal **sin vínculo oficial** con SQM, NovaAndino Litio ni Codelco. No usa logos de terceros.
 - Sentinel-2 cloudless © EOX (CC BY-NC-SA 4.0, uso no comercial); ESA WorldCover (CC BY 4.0); © OpenStreetMap (ODbL); imágenes Esri según sus términos.
 
 ## Créditos y autor
 
 **Ian Arias Carrasco · GeoIAN · Análisis Geoespacial**
-[GitHub](https://github.com/ayam-arias) · [LinkedIn](https://www.linkedin.com/in/ian-arias-carrasco/) · [Portafolio](https://ayam-arias.github.io)
+[GitHub](https://github.com/ayam-arias) · [LinkedIn](https://www.linkedin.com/in/ian-arias/) · [Portafolio](https://ayam-arias.github.io)
 
 Ecosistema GeoIAN: [Chile 3D](https://ayam-arias.github.io/chile-3d/) · [Geo Cencosud](https://ayam-arias.github.io/geo-cencosud/) · [GNSS CTI00335](https://ayam-arias.github.io/gnss-cti00335/)
+
+## Uso de IA
+
+Parte del código y de los textos se desarrolló con asistencia de Claude (Anthropic). El autor es responsable del contenido.
+
+## Cómo citar
+
+Arias-Carrasco, I. (2026). *SQM 3D: atlas geoambiental de litio, yodo y nitratos* [Software]. GitHub. https://github.com/ayam-arias/geo-sqm
+
+GitHub también entrega la cita en APA y BibTeX con el botón "Cite this repository".

@@ -147,7 +147,7 @@
   }
   function list() {
     $('#dlist').innerHTML = items.length ? items.map(it => `<div class="ditem"><img src="${it.thumb}" alt=""><div><b>${esc(it.nombre)}</b><br>${it.tipo.toUpperCase()}${it.shared ? ' · repositorio' : ' · local'}${it.tipo !== 'foto' && it.rango ? `<br>Rango ${it.rango.map(v => v.toFixed(1)).join(' – ')}` : ''}<br>
-      <button data-go="${it.id}" style="color:#7ab51d">Ir</button>${it.shared ? '' : ` · <button data-del="${it.id}">Borrar</button>`}</div></div>`).join('') : '<p class="src">Aún no hay imágenes. Sube las fotos del vuelo en Coya Sur o María Elena.</p>';
+      <button data-go="${it.id}" style="color:#4FC0E8">Ir</button>${it.shared ? '' : ` · <button data-del="${it.id}">Borrar</button>`}</div></div>`).join('') : '<p class="src">Aún no hay imágenes. Sube las fotos del vuelo en Coya Sur o María Elena.</p>';
     $('#dlist').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const it = items.find(i => i.id === b.dataset.go); $('#mDrone').classList.remove('on'); unrender(it); render(it, true); });
     $('#dlist').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const it = items.find(i => i.id === b.dataset.del); unrender(it); items = items.filter(i => i !== it); await del(it.id); list(); });
   }
@@ -166,7 +166,7 @@
     async init(m, s) {
       map = m; S = s;
       map.addSource('dron-fp', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      map.addLayer({ id: 'dron-fp', type: 'line', source: 'dron-fp', paint: { 'line-color': '#22d3ee', 'line-width': 2, 'line-dasharray': [2, 1] } });
+      map.addLayer({ id: 'dron-fp', type: 'line', source: 'dron-fp', paint: { 'line-color': '#21A9D8', 'line-width': 2, 'line-dasharray': [2, 1] } });
       const drop = $('#drop'), inp = $('#dfile');
       drop.onclick = () => inp.click();
       inp.onchange = () => { handle([...inp.files]); inp.value = ''; };
